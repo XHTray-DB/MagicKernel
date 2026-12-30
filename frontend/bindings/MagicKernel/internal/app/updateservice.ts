@@ -35,14 +35,14 @@ import * as $models from "./models.js";
  * AppVersion returns the build identity shown in the Updates panel.
  */
 export function AppVersion(): $CancellablePromise<$models.AppVersionInfo> {
-    return $Call.ByID(2477580188);
+    return $Call.ByID(25019876);
 }
 
 /**
  * CancelUpdateDownload aborts the in-flight download.
  */
 export function CancelUpdateDownload(): $CancellablePromise<void> {
-    return $Call.ByID(4100658566);
+    return $Call.ByID(3769664318);
 }
 
 /**
@@ -51,21 +51,21 @@ export function CancelUpdateDownload(): $CancellablePromise<void> {
  * single source of truth.
  */
 export function CheckForUpdate(): $CancellablePromise<updater$0.State> {
-    return $Call.ByID(4161227071);
+    return $Call.ByID(4028504807);
 }
 
 /**
  * DownloadUpdate starts fetching the available release in the background.
  */
 export function DownloadUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(2848480652);
+    return $Call.ByID(515847236);
 }
 
 /**
  * GetUpdateState returns the current updater snapshot for hydration.
  */
 export function GetUpdateState(): $CancellablePromise<updater$0.State> {
-    return $Call.ByID(3535235431);
+    return $Call.ByID(2443826975);
 }
 
 /**
@@ -76,7 +76,7 @@ export function GetUpdateState(): $CancellablePromise<updater$0.State> {
  * instance waits for before it starts.
  */
 export function InstallUpdateAndRestart(): $CancellablePromise<void> {
-    return $Call.ByID(4280840217);
+    return $Call.ByID(746681969);
 }
 
 /**
@@ -85,5 +85,5 @@ export function InstallUpdateAndRestart(): $CancellablePromise<void> {
  * from the frontend.
  */
 export function OpenUpdatePage(): $CancellablePromise<void> {
-    return $Call.ByID(1426868775);
+    return $Call.ByID(1773483743);
 }

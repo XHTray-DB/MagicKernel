@@ -15,13 +15,13 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
  * DriveNavigated records an interactive folder change without passing folder details.
  */
 export function DriveNavigated(): $CancellablePromise<void> {
-    return $Call.ByID(1857989375);
+    return $Call.ByID(3564743607);
 }
 
 export function NoticeDisplayed(): $CancellablePromise<void> {
-    return $Call.ByID(3065848837);
+    return $Call.ByID(68215773);
 }
 
 export function PendingNotice(): $CancellablePromise<string> {
-    return $Call.ByID(3131449365);
+    return $Call.ByID(785376077);
 }

@@ -157,7 +157,7 @@ const DEFAULT_METHODS: Record<string, MockPlan> = {
 // ...), so the whole directory is scanned rather than one file. Scanning only
 // app.ts is how OpenMedia and PreparePersonalDrive silently stopped being
 // mockable when services were split. Unknown IDs now fail the journey.
-const BINDINGS_DIR = join(__dirname, '../bindings/TDrive/internal/app');
+const BINDINGS_DIR = join(__dirname, '../bindings/MagicKernel/internal/app');
 const GENERATED_MODEL_MODULES = new Set(['index.ts', 'models.ts']);
 
 function loadMethodIdsByName(): Record<string, number> {

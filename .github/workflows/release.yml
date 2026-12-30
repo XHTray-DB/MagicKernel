@@ -151,7 +151,6 @@ jobs:
       # build has no per-platform -o equivalent, unlike `wails build -o`.
       - name: Build
         shell: bash
-        env:
         run: |
           set -euo pipefail
           if [ "$RUNNER_OS" = "macOS" ]; then

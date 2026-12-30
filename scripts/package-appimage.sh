@@ -18,8 +18,8 @@ mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
 cp "$binary" "$appdir/usr/bin/TDrive"
 convert "$REPO_DIR/build/appicon.png" -resize 256x256 "$appdir/TDrive.png"
 cp "$appdir/TDrive.png" "$appdir/usr/share/icons/hicolor/256x256/apps/TDrive.png"
-cp "$REPO_DIR/build/linux/TDrive.desktop" "$appdir/TDrive.desktop"
-cp "$appdir/TDrive.desktop" "$appdir/usr/share/applications/TDrive.desktop"
+cp "$REPO_DIR/build/linux/MagicKernel.desktop" "$appdir/MagicKernel.desktop"
+cp "$appdir/MagicKernel.desktop" "$appdir/usr/share/applications/MagicKernel.desktop"
 cp "$REPO_DIR/build/linux/AppRun" "$appdir/AppRun"
 chmod 755 "$appdir/AppRun"
 for tool in bwrap xdg-dbus-proxy; do
@@ -79,7 +79,7 @@ while IFS= read -r -d '' library; do
     cp -L "/usr/share/doc/$package/copyright" "$appdir/usr/share/doc/$package/copyright"
   fi
 done < <(find "$appdir/usr/lib" -type f -name '*.so*' -print0)
-cp "$REPO_DIR/LICENSE" "$appdir/usr/share/doc/TDrive/LICENSE"
+cp "$REPO_DIR/LICENSE" "$appdir/usr/share/doc/MagicKernel/LICENSE"
 if [ -n "${TDRIVE_MPV_TEST_VERSION:-}" ]; then
   TDRIVE_MPV_ALLOW_TEST_VERSION=1 bash "$SCRIPT_DIR/package-mpv-linux.sh" "$appdir" "$TDRIVE_MPV_TEST_VERSION"
 else

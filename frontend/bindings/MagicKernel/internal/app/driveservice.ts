@@ -32,11 +32,11 @@ import * as file$0 from "../../backend/services/file/models.js";
 import * as $models from "./models.js";
 
 export function ApproveJoinRequest(channelID: number, userID: number): $CancellablePromise<void> {
-    return $Call.ByID(1493059448, channelID, userID);
+    return $Call.ByID(2952389856, channelID, userID);
 }
 
 export function CancelSourceCopies(expectedAccountID: number): $CancellablePromise<boolean> {
-    return $Call.ByID(6009356, expectedAccountID);
+    return $Call.ByID(2067272340, expectedAccountID);
 }
 
 /**
@@ -44,7 +44,7 @@ export function CancelSourceCopies(expectedAccountID: number): $CancellablePromi
  * or "" when the peer has none.
  */
 export function ChannelSourcePhoto(peerKind: string, peerID: number, expectedAccountID: number, expectedGeneration: string): $CancellablePromise<string> {
-    return $Call.ByID(4072411592, peerKind, peerID, expectedAccountID, expectedGeneration);
+    return $Call.ByID(1602352960, peerKind, peerID, expectedAccountID, expectedGeneration);
 }
 
 /**
@@ -53,15 +53,15 @@ export function ChannelSourcePhoto(peerKind: string, peerID: number, expectedAcc
  * Telegram update stream is required for v1.
  */
 export function CheckPendingJoin(inviteHash: string): $CancellablePromise<$models.JoinDriveResult> {
-    return $Call.ByID(1157529205, inviteHash);
+    return $Call.ByID(2163238397, inviteHash);
 }
 
 export function ConnectChannelSource(peerKind: string, peerID: number, username: string, expectedAccountID: number): $CancellablePromise<channelsource$0.SourceInfo> {
-    return $Call.ByID(1204296522, peerKind, peerID, username, expectedAccountID);
+    return $Call.ByID(1409132290, peerKind, peerID, username, expectedAccountID);
 }
 
 export function CreatePersonalDrive(): $CancellablePromise<void> {
-    return $Call.ByID(161413598);
+    return $Call.ByID(815751462);
 }
 
 /**
@@ -71,19 +71,19 @@ export function CreatePersonalDrive(): $CancellablePromise<void> {
  * Returns the new ChannelInfo with the invite link populated.
  */
 export function CreateSharedDrive(title: string, requireApproval: boolean): $CancellablePromise<$models.ChannelInfo> {
-    return $Call.ByID(1236363253, title, requireApproval);
+    return $Call.ByID(3251194589, title, requireApproval);
 }
 
 export function CreateSourceCopyFolder(expectedAccountID: number, expectedDriveID: number, parentID: string, name: string): $CancellablePromise<backend$0.Folder> {
-    return $Call.ByID(775384166, expectedAccountID, expectedDriveID, parentID, name);
+    return $Call.ByID(3714085390, expectedAccountID, expectedDriveID, parentID, name);
 }
 
 export function DeleteSourceGroup(expectedAccountID: number, groupID: string): $CancellablePromise<channelsource$0.SourceOrganization> {
-    return $Call.ByID(2385836935, expectedAccountID, groupID);
+    return $Call.ByID(1349181503, expectedAccountID, groupID);
 }
 
 export function DisconnectChannelSource(peerKind: string, peerID: number, expectedAccountID: number, expectedGeneration: string): $CancellablePromise<void> {
-    return $Call.ByID(4108487598, peerKind, peerID, expectedAccountID, expectedGeneration);
+    return $Call.ByID(1516452646, peerKind, peerID, expectedAccountID, expectedGeneration);
 }
 
 /**
@@ -91,7 +91,7 @@ export function DisconnectChannelSource(peerKind: string, peerID: number, expect
  * existing drive can be recovered. Read-only.
  */
 export function DiscoverPersonalDrives(): $CancellablePromise<$models.PersonalDriveCandidate[] | null> {
-    return $Call.ByID(638325176);
+    return $Call.ByID(2526719984);
 }
 
 /**
@@ -99,7 +99,7 @@ export function DiscoverPersonalDrives(): $CancellablePromise<$models.PersonalDr
  * admin to approve each requester before they become a member.
  */
 export function GetApprovalInviteLink(channelID: number): $CancellablePromise<string> {
-    return $Call.ByID(4251379636, channelID);
+    return $Call.ByID(3386969196, channelID);
 }
 
 /**
@@ -109,7 +109,7 @@ export function GetApprovalInviteLink(channelID: number): $CancellablePromise<st
  * surface whatever Telegram returns.)
  */
 export function GetInviteLink(channelID: number): $CancellablePromise<string> {
-    return $Call.ByID(1690385839, channelID);
+    return $Call.ByID(1329112711, channelID);
 }
 
 /**
@@ -118,7 +118,7 @@ export function GetInviteLink(channelID: number): $CancellablePromise<string> {
  * durable pending record that can be checked later.
  */
 export function JoinSharedDrive(inviteLink: string): $CancellablePromise<$models.JoinDriveResult> {
-    return $Call.ByID(659471013, inviteLink);
+    return $Call.ByID(465296237, inviteLink);
 }
 
 /**
@@ -127,29 +127,29 @@ export function JoinSharedDrive(inviteLink: string): $CancellablePromise<$models
  * personal drive.
  */
 export function LeaveSharedDrive(channelID: number): $CancellablePromise<void> {
-    return $Call.ByID(1505555140, channelID);
+    return $Call.ByID(710997772, channelID);
 }
 
 export function ListChannelMedia(peerKind: string, peerID: number, offsetID: number, limit: number, search: string, kind: string, expectedAccountID: number, expectedGeneration: string): $CancellablePromise<channelsource$0.MediaPage> {
-    return $Call.ByID(3045371403, peerKind, peerID, offsetID, limit, search, kind, expectedAccountID, expectedGeneration);
+    return $Call.ByID(1079617155, peerKind, peerID, offsetID, limit, search, kind, expectedAccountID, expectedGeneration);
 }
 
 export function ListChannelMediaByTopic(peerKind: string, peerID: number, topicID: number, offsetID: number, limit: number, search: string, kind: string, expectedAccountID: number, expectedGeneration: string): $CancellablePromise<channelsource$0.MediaPage> {
-    return $Call.ByID(757295937, peerKind, peerID, topicID, offsetID, limit, search, kind, expectedAccountID, expectedGeneration);
+    return $Call.ByID(406601145, peerKind, peerID, topicID, offsetID, limit, search, kind, expectedAccountID, expectedGeneration);
 }
 
 /**
  * ListChannelSourceCandidates includes readable primary and archived dialogs.
  */
 export function ListChannelSourceCandidates(): $CancellablePromise<channelsource$0.SourceInfo[] | null> {
-    return $Call.ByID(1986335738);
+    return $Call.ByID(1389950898);
 }
 
 /**
  * ListChannelSourceTopics pages the topic picker within one connection generation.
  */
 export function ListChannelSourceTopics(peerKind: string, peerID: number, offsetDate: number, offsetID: number, offsetTopic: number, limit: number, query: string, expectedAccountID: number, expectedGeneration: string): $CancellablePromise<channelsource$0.ForumTopicPage> {
-    return $Call.ByID(1169234196, peerKind, peerID, offsetDate, offsetID, offsetTopic, limit, query, expectedAccountID, expectedGeneration);
+    return $Call.ByID(1907877324, peerKind, peerID, offsetDate, offsetID, offsetTopic, limit, query, expectedAccountID, expectedGeneration);
 }
 
 /**
@@ -157,45 +157,45 @@ export function ListChannelSourceTopics(peerKind: string, peerID: number, offset
  * then shared in joined-at order). Used to render the sidebar.
  */
 export function ListChannels(): $CancellablePromise<$models.ChannelInfo[] | null> {
-    return $Call.ByID(2199839146);
+    return $Call.ByID(1537565346);
 }
 
 export function ListConnectedChannelSources(): $CancellablePromise<channelsource$0.SourceInfo[] | null> {
-    return $Call.ByID(3611549410);
+    return $Call.ByID(1990865706);
 }
 
 /**
  * ListJoinRequests lists Telegram users waiting for admin approval on a drive.
  */
 export function ListJoinRequests(channelID: number): $CancellablePromise<$models.JoinRequestInfo[] | null> {
-    return $Call.ByID(2373033496, channelID);
+    return $Call.ByID(189056784, channelID);
 }
 
 /**
  * ListPendingJoins returns approval-required joins this client is waiting on.
  */
 export function ListPendingJoins(): $CancellablePromise<$models.PendingJoinInfo[] | null> {
-    return $Call.ByID(3046106774);
+    return $Call.ByID(1695268126);
 }
 
 export function ListSourceCopies(expectedAccountID: number): $CancellablePromise<file$0.SourceCopyResult[] | null> {
-    return $Call.ByID(1815142798, expectedAccountID);
+    return $Call.ByID(3228634326, expectedAccountID);
 }
 
 export function ListSourceCopyBatch(expectedAccountID: number, expectedDriveID: number, batchID: string): $CancellablePromise<file$0.SourceCopyResult[] | null> {
-    return $Call.ByID(2758274674, expectedAccountID, expectedDriveID, batchID);
+    return $Call.ByID(3775616026, expectedAccountID, expectedDriveID, batchID);
 }
 
 export function ListSourceCopyFolders(expectedAccountID: number, parentID: string): $CancellablePromise<$models.SourceCopyFolderPage> {
-    return $Call.ByID(72426239, expectedAccountID, parentID);
+    return $Call.ByID(1893358519, expectedAccountID, parentID);
 }
 
 export function ListSourceGroups(expectedAccountID: number): $CancellablePromise<channelsource$0.SourceOrganization> {
-    return $Call.ByID(3833861655, expectedAccountID);
+    return $Call.ByID(1556607567, expectedAccountID);
 }
 
 export function MoveSourceToGroup(peerKind: string, peerID: number, expectedAccountID: number, expectedGeneration: string, groupID: string): $CancellablePromise<channelsource$0.SourceOrganization> {
-    return $Call.ByID(3733914666, peerKind, peerID, expectedAccountID, expectedGeneration, groupID);
+    return $Call.ByID(1635671586, peerKind, peerID, expectedAccountID, expectedGeneration, groupID);
 }
 
 /**
@@ -203,15 +203,15 @@ export function MoveSourceToGroup(peerKind: string, peerID: number, expectedAcco
  * the user has to choose one. It waits for startup and never contacts Telegram.
  */
 export function PreparePersonalDrive(): $CancellablePromise<$models.PersonalDriveSetupState> {
-    return $Call.ByID(2364275863);
+    return $Call.ByID(4205345423);
 }
 
 export function PreviewSourceCopyNames(names: string[] | null): $CancellablePromise<string[] | null> {
-    return $Call.ByID(2856351562, names);
+    return $Call.ByID(1828611522, names);
 }
 
 export function RejectJoinRequest(channelID: number, userID: number): $CancellablePromise<void> {
-    return $Call.ByID(497500742, channelID, userID);
+    return $Call.ByID(2032160126, channelID, userID);
 }
 
 /**
@@ -219,25 +219,25 @@ export function RejectJoinRequest(channelID: number, userID: number): $Cancellab
  * Telegram-side request; only a drive admin can reject it.
  */
 export function RemovePendingJoin(inviteHash: string): $CancellablePromise<void> {
-    return $Call.ByID(4211177777, inviteHash);
+    return $Call.ByID(2167400841, inviteHash);
 }
 
 export function ResolvePublicChannelSource(input: string): $CancellablePromise<channelsource$0.SourceInfo> {
-    return $Call.ByID(1743397531, input);
+    return $Call.ByID(2612441891, input);
 }
 
 export function RetrySourceCopy(expectedAccountID: number, id: string): $CancellablePromise<file$0.SourceCopyResult> {
-    return $Call.ByID(15761096, expectedAccountID, id);
+    return $Call.ByID(2393298736, expectedAccountID, id);
 }
 
 export function SaveSourceCopies(expectedAccountID: number, expectedDriveID: number, parentID: string, items: file$0.SourceCopyInput[] | null, allowPlain: boolean, batchID: string): $CancellablePromise<$models.SourceCopySaveResponse> {
-    return $Call.ByID(2540008563, expectedAccountID, expectedDriveID, parentID, items, allowPlain, batchID);
+    return $Call.ByID(43565723, expectedAccountID, expectedDriveID, parentID, items, allowPlain, batchID);
 }
 
 export function SaveSourceGroup(expectedAccountID: number, groupID: string, name: string): $CancellablePromise<channelsource$0.SourceOrganization> {
-    return $Call.ByID(3626099121, expectedAccountID, groupID, name);
+    return $Call.ByID(2375499737, expectedAccountID, groupID, name);
 }
 
 export function SelectPersonalDrive(channelID: string): $CancellablePromise<void> {
-    return $Call.ByID(1157387306, channelID);
+    return $Call.ByID(1665920002, channelID);
 }

@@ -124,7 +124,7 @@ tasks:
       Regenerates the templated build assets from build/config.yml's `info` block.
       This OVERWRITES build/darwin/Info*.plist, build/windows/wails_tools.nsh (via
       the windows nsis task), build/windows/info.json and wails.exe.manifest.
-      build/linux/TDrive.desktop is NOT touched by this (see linux:generate:dotdesktop).
+      build/linux/MagicKernel.desktop is NOT touched by this (see linux:generate:dotdesktop).
     dir: build
     cmds:
       - wails3 update build-assets -name "{{.APP_NAME}}" -binaryname "{{.APP_NAME}}" -config config.yml -dir .

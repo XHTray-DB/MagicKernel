@@ -35,7 +35,7 @@ import * as $models from "./models.js";
  * user who has turned system haptics off feels nothing, as they asked.
  */
 export function Haptic(kind: string): $CancellablePromise<void> {
-    return $Call.ByID(4287686573, kind);
+    return $Call.ByID(2375316565, kind);
 }
 
 /**
@@ -43,7 +43,7 @@ export function Haptic(kind: string): $CancellablePromise<void> {
  * only Telegram's public setup address, never the values from the form.
  */
 export function OpenTelegramApps(): $CancellablePromise<void> {
-    return $Call.ByID(2565854505);
+    return $Call.ByID(2563785361);
 }
 
 /**
@@ -52,7 +52,7 @@ export function OpenTelegramApps(): $CancellablePromise<void> {
  * env(safe-area-inset-top) but leaves the bottom gesture area at zero.
  */
 export function SafeAreaInsets(): $CancellablePromise<$models.SafeAreaInsets> {
-    return $Call.ByID(2157258500);
+    return $Call.ByID(2831709388);
 }
 
 /**
@@ -72,7 +72,7 @@ export function SafeAreaInsets(): $CancellablePromise<$models.SafeAreaInsets> {
  * bar, which is what a full-screen player wants anyway.
  */
 export function SetImmersive(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(4203780337, on);
+    return $Call.ByID(2191746169, on);
 }
 
 /**
@@ -81,7 +81,7 @@ export function SetImmersive(on: boolean): $CancellablePromise<void> {
  * which is the only source Android's WebView reports reliably.
  */
 export function SetKeyboardWatch(enabled: boolean): $CancellablePromise<void> {
-    return $Call.ByID(252835314, enabled);
+    return $Call.ByID(1015520826, enabled);
 }
 
 /**
@@ -96,5 +96,5 @@ export function SetKeyboardWatch(enabled: boolean): $CancellablePromise<void> {
  * not have yet, so on iOS treat this as telemetry, not protection.
  */
 export function SetScreenProtect(enabled: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2349656249, enabled);
+    return $Call.ByID(3594796353, enabled);
 }

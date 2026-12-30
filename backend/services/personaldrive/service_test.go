@@ -222,8 +222,8 @@ func TestUnreadableConfigIsTreatedAsUnconfigured(t *testing.T) {
 func TestDiscoverListsSortedCandidatesWithoutCreating(t *testing.T) {
 	telegram := &fakeTelegram{channels: []tgclient.OwnedBroadcastChannel{
 		{ID: 9, Title: "Work", CreatedAt: 1, HasActivity: true},
-		{ID: 4, Title: "tdrive", CreatedAt: 40, HasActivity: false},
-		{ID: 3, Title: " TDrive ", CreatedAt: 30, HasActivity: true},
+		{ID: 4, Title: "magickernel", CreatedAt: 40, HasActivity: false},
+		{ID: 3, Title: " MagicKernel ", CreatedAt: 30, HasActivity: true},
 		{ID: 2, Title: "MagicKernel", CreatedAt: 20, HasActivity: true},
 		{ID: 8, Title: "Archive", CreatedAt: 2, HasActivity: false},
 		{ID: 2, Title: "Duplicate", CreatedAt: 1, HasActivity: true},

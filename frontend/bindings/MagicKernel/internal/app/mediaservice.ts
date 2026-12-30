@@ -45,26 +45,26 @@ import * as $models from "./models.js";
  * session remains with the original opener, including on attachment failure.
  */
 export function AttachNativeMedia(token: string, rect: nativeplayer$0.Rect): $CancellablePromise<$models.NativeMediaResult> {
-    return $Call.ByID(3622234116, token, rect);
+    return $Call.ByID(2749193420, token, rect);
 }
 
 export function CloseMedia(token: string): $CancellablePromise<void> {
-    return $Call.ByID(154886646, token);
+    return $Call.ByID(3722300670, token);
 }
 
 export function CloseNativeMedia(token: string): $CancellablePromise<void> {
-    return $Call.ByID(1771924655, token);
+    return $Call.ByID(2167078551, token);
 }
 
 export function GetMediaStats(token: string): $CancellablePromise<media$0.MediaStats> {
-    return $Call.ByID(1610280605, token);
+    return $Call.ByID(2684661205, token);
 }
 
 /**
  * HideNativeSeekThumbnail hides the seek-preview overlay for the session.
  */
 export function HideNativeSeekThumbnail(token: string): $CancellablePromise<void> {
-    return $Call.ByID(4046424291, token);
+    return $Call.ByID(3125646971, token);
 }
 
 /**
@@ -72,7 +72,7 @@ export function HideNativeSeekThumbnail(token: string): $CancellablePromise<void
  * ListMediaPage so metadata memory stays bounded as the library grows.
  */
 export function ListMedia(): $CancellablePromise<backend$0.FileMetaData[] | null> {
-    return $Call.ByID(790067014);
+    return $Call.ByID(3516851006);
 }
 
 /**
@@ -82,11 +82,11 @@ export function ListMedia(): $CancellablePromise<backend$0.FileMetaData[] | null
  * GDI bitmap upload work just to follow the cursor.
  */
 export function MoveNativeSeekThumbnail(token: string, rect: nativeplayer$0.Rect): $CancellablePromise<void> {
-    return $Call.ByID(189924984, token, rect);
+    return $Call.ByID(3192253360, token, rect);
 }
 
 export function NativeMediaCommand(token: string, command: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(227051152, token, command);
+    return $Call.ByID(2379291224, token, command);
 }
 
 /**
@@ -94,7 +94,7 @@ export function NativeMediaCommand(token: string, command: string[] | null): $Ca
  * lifecycle gate serializes its final publication with terminal logout.
  */
 export function OpenChannelMedia(peerKind: string, peerID: number, msgID: number, expectedAccountID: number, expectedGeneration: string): $CancellablePromise<media$0.OpenResult> {
-    return $Call.ByID(1588526659, peerKind, peerID, msgID, expectedAccountID, expectedGeneration);
+    return $Call.ByID(2039859595, peerKind, peerID, msgID, expectedAccountID, expectedGeneration);
 }
 
 /**
@@ -103,7 +103,7 @@ export function OpenChannelMedia(peerKind: string, peerID: number, msgID: number
  * preview closes so the underlying range reader and cache are released.
  */
 export function OpenMedia(msgID: number): $CancellablePromise<media$0.OpenResult> {
-    return $Call.ByID(4056217890, msgID);
+    return $Call.ByID(4048264794, msgID);
 }
 
 /**
@@ -111,7 +111,7 @@ export function OpenMedia(msgID: number): $CancellablePromise<media$0.OpenResult
  * hands it to the native player. The returned token owns both resources.
  */
 export function OpenNativeMedia(msgID: number, rect: nativeplayer$0.Rect): $CancellablePromise<$models.NativeMediaResult> {
-    return $Call.ByID(3464040635, msgID, rect);
+    return $Call.ByID(805681203, msgID, rect);
 }
 
 /**
@@ -122,7 +122,7 @@ export function OpenNativeMedia(msgID: number, rect: nativeplayer$0.Rect): $Canc
  * capability after session revocation has become terminal.
  */
 export function OpenOriginalImage(msgID: number, revision: number): $CancellablePromise<media$0.OpenResult> {
-    return $Call.ByID(3032777710, msgID, revision);
+    return $Call.ByID(260049014, msgID, revision);
 }
 
 /**
@@ -131,11 +131,11 @@ export function OpenOriginalImage(msgID: number, revision: number): $Cancellable
  * from the returned stream kind and must still call CloseMedia on close.
  */
 export function OpenStream(msgID: number): $CancellablePromise<media$0.OpenResult> {
-    return $Call.ByID(1055129402, msgID);
+    return $Call.ByID(3350469074, msgID);
 }
 
 export function ResizeNativeMedia(token: string, rect: nativeplayer$0.Rect): $CancellablePromise<void> {
-    return $Call.ByID(982063351, token, rect);
+    return $Call.ByID(2580103087, token, rect);
 }
 
 /**
@@ -146,7 +146,7 @@ export function ResizeNativeMedia(token: string, rect: nativeplayer$0.Rect): $Ca
  * draw over the video) and is a no-op on platforms without an overlay.
  */
 export function ShowNativeSeekThumbnail(token: string, imageBase64: string, rect: nativeplayer$0.Rect): $CancellablePromise<void> {
-    return $Call.ByID(492337760, token, imageBase64, rect);
+    return $Call.ByID(52808504, token, imageBase64, rect);
 }
 
 /**
@@ -154,9 +154,9 @@ export function ShowNativeSeekThumbnail(token: string, imageBase64: string, rect
  * Cache misses fetch an existing small derivative, never the original photo.
  */
 export function Thumbnail(msgID: number): $CancellablePromise<$models.PreviewPayload> {
-    return $Call.ByID(1662877218, msgID);
+    return $Call.ByID(2473274186, msgID);
 }
 
 export function UpdateMediaPlayback(update: media$0.PlaybackUpdate): $CancellablePromise<void> {
-    return $Call.ByID(2119306412, update);
+    return $Call.ByID(2505684628, update);
 }

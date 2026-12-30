@@ -25,11 +25,11 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 export function BiometricStatus(): $CancellablePromise<$models.BiometricStatus> {
-    return $Call.ByID(2852618559);
+    return $Call.ByID(618217815);
 }
 
 export function CancelBiometricUnlock(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(2690710799);
+    return $Call.ByID(4096390855);
 }
 
 /**
@@ -38,7 +38,7 @@ export function CancelBiometricUnlock(): $CancellablePromise<$models.OperationRe
  * decryptable; file contents are not re-encrypted.
  */
 export function ChangeEncryptionPassword(currentPassword: string, newPassword: string, hint: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1555993653, currentPassword, newPassword, hint);
+    return $Call.ByID(613848989, currentPassword, newPassword, hint);
 }
 
 /**
@@ -47,15 +47,15 @@ export function ChangeEncryptionPassword(currentPassword: string, newPassword: s
  * plaintext hint. It refuses to overwrite an existing password.
  */
 export function CreateEncryptionPassword(password: string, hint: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1923480277, password, hint);
+    return $Call.ByID(3291386301, password, hint);
 }
 
 export function DisableBiometricUnlock(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(131964295);
+    return $Call.ByID(3300128175);
 }
 
 export function EnableBiometricUnlock(password: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1463843832, password);
+    return $Call.ByID(3446715120, password);
 }
 
 /**
@@ -64,11 +64,11 @@ export function EnableBiometricUnlock(password: string): $CancellablePromise<$mo
  * current app session.
  */
 export function EncryptionStatus(): $CancellablePromise<$models.EncryptionStatus> {
-    return $Call.ByID(2984400310);
+    return $Call.ByID(1179060462);
 }
 
 export function UseBiometricUnlock(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(107644490);
+    return $Call.ByID(1744016338);
 }
 
 /**
@@ -76,5 +76,5 @@ export function UseBiometricUnlock(): $CancellablePromise<$models.OperationResul
  * the master key in memory for the rest of the app session.
  */
 export function UseEncryptionPassword(password: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1028322120, password);
+    return $Call.ByID(1642577856, password);
 }

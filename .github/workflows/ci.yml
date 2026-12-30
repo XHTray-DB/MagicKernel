@@ -1053,16 +1053,38 @@ jobs:
       - name: Verify the generated Xcode release bundle
         run: |
           wails3 task -f ios:generate:ios:xcode
-          SETTINGS=$(xcodebuild -project build/ios/xcode/main.xcodeproj -target MagicKernel -configuration Release -sdk iphoneos -showBuildSettings)
+          # The generator names the app target after the product in
+          # build/config.yml, whose name contains a space ("Magic Kernel"),
+          # so the target name cannot be hardcoded here. Discover it by
+          # asking xcodebuild which target produces an .app bundle.
+          PROJECT=build/ios/xcode/main.xcodeproj
+          TARGET=""
+          while IFS= read -r candidate; do
+            [ -n "$candidate" ] || continue
+            wrapper=$(xcodebuild -project "$PROJECT" -target "$candidate" -configuration Release -sdk iphoneos -showBuildSettings 2>/dev/null | awk -F' = ' '$1 ~ /WRAPPER_EXTENSION/ {print $2; exit}')
+            if [ "$wrapper" = "app" ]; then
+              TARGET="$candidate"
+              break
+            fi
+          done < <(xcodebuild -project "$PROJECT" -list | awk '/Targets:/{flag=1; next} /Build Configurations:/{flag=0} flag && NF {sub(/^[ \t]+/, ""); print}')
+          if [ -z "$TARGET" ]; then
+            echo "No app target found in $PROJECT:" >&2
+            xcodebuild -project "$PROJECT" -list >&2
+            exit 1
+          fi
+          echo "App target: $TARGET"
+
+          SETTINGS=$(xcodebuild -project "$PROJECT" -target "$TARGET" -configuration Release -sdk iphoneos -showBuildSettings)
           grep -q 'CLANG_ENABLE_OBJC_ARC = YES' <<<"$SETTINGS"
           grep -q 'CODE_SIGN_STYLE = Automatic' <<<"$SETTINGS"
           grep -q 'IPHONEOS_DEPLOYMENT_TARGET = 16.0' <<<"$SETTINGS"
           grep -q 'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon' <<<"$SETTINGS"
 
-          xcodebuild -project build/ios/xcode/main.xcodeproj -target MagicKernel \
+          xcodebuild -project "$PROJECT" -target "$TARGET" \
             -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO clean build
 
-          APP=build/ios/xcode/build/Release-iphoneos/MagicKernel.app
+          APP=$(find build/ios/xcode/build/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP"
           EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           test -x "$APP/$EXECUTABLE"
           test -f "$APP/Assets.car"

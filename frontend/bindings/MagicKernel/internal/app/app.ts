@@ -23,7 +23,7 @@ import * as file$0 from "../../backend/services/file/models.js";
 import * as $models from "./models.js";
 
 export function ActiveChannelID(): $CancellablePromise<number> {
-    return $Call.ByID(3365339820);
+    return $Call.ByID(972812580);
 }
 
 /**
@@ -34,18 +34,18 @@ export function ActiveChannelID(): $CancellablePromise<number> {
  * ordinary UpsertPhotoBackupSource of kind photoBackupDeviceFolderKind.
  */
 export function AddPhotoBackupFolder(): $CancellablePromise<$models.PhotoBackupSource> {
-    return $Call.ByID(225190247);
+    return $Call.ByID(3184055535);
 }
 
 /**
  * CancelDownload cancels the active download.
  */
 export function CancelDownload(): $CancellablePromise<void> {
-    return $Call.ByID(4033939734);
+    return $Call.ByID(1847753278);
 }
 
 export function CancelLogin(attemptID: string): $CancellablePromise<string> {
-    return $Call.ByID(4076128667, attemptID);
+    return $Call.ByID(4280711059, attemptID);
 }
 
 /**
@@ -53,7 +53,7 @@ export function CancelLogin(attemptID: string): $CancellablePromise<string> {
  * the backend has verified belong to that job.
  */
 export function CancelResumableUpload(jobID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(3636457551, jobID);
+    return $Call.ByID(2512278375, jobID);
 }
 
 /**
@@ -61,7 +61,7 @@ export function CancelResumableUpload(jobID: string): $CancellablePromise<$model
  * the rest are skipped. The frontend marks the affected transfers canceled.
  */
 export function CancelUpload(): $CancellablePromise<void> {
-    return $Call.ByID(994047299);
+    return $Call.ByID(775850539);
 }
 
 /**
@@ -70,27 +70,27 @@ export function CancelUpload(): $CancellablePromise<void> {
  * file, while CancelUpload above is the deliberate "stop everything".
  */
 export function CancelUploadByID(uploadID: number): $CancellablePromise<void> {
-    return $Call.ByID(711843299, uploadID);
+    return $Call.ByID(2121269899, uploadID);
 }
 
 export function CheckLoginStatus(): $CancellablePromise<boolean> {
-    return $Call.ByID(1805736091);
+    return $Call.ByID(260263619);
 }
 
 export function CheckSessionState(): $CancellablePromise<string> {
-    return $Call.ByID(974903125);
+    return $Call.ByID(162844125);
 }
 
 export function CheckSystemStatus(): $CancellablePromise<string> {
-    return $Call.ByID(2310536583);
+    return $Call.ByID(3097295391);
 }
 
 export function ClearGalleryCache(): $CancellablePromise<$models.GalleryStorage> {
-    return $Call.ByID(1344318353);
+    return $Call.ByID(1030232505);
 }
 
 export function CloseGalleryImages(token: string): $CancellablePromise<void> {
-    return $Call.ByID(1230796400, token);
+    return $Call.ByID(2666617256, token);
 }
 
 /**
@@ -98,26 +98,26 @@ export function CloseGalleryImages(token: string): $CancellablePromise<void> {
  * saves its continuation token. An outdated continuation is rejected.
  */
 export function CommitPhotoBackupScanPage(sourceID: string, previousCursor: string, nextCursor: string, values: $models.PhotoBackupAsset[] | null): $CancellablePromise<number> {
-    return $Call.ByID(2766461163, sourceID, previousCursor, nextCursor, values);
+    return $Call.ByID(1437719283, sourceID, previousCursor, nextCursor, values);
 }
 
 export function CreateFolder(foldername: string, parentID: string): $CancellablePromise<backend$0.Folder> {
-    return $Call.ByID(4072853788, foldername, parentID);
+    return $Call.ByID(3740158884, foldername, parentID);
 }
 
 /**
  * CreateFolderForDrive keeps queued folder preparation in its original drive.
  */
 export function CreateFolderForDrive(foldername: string, parentID: string, expectedChannelID: number): $CancellablePromise<backend$0.Folder> {
-    return $Call.ByID(453123593, foldername, parentID, expectedChannelID);
+    return $Call.ByID(1859274577, foldername, parentID, expectedChannelID);
 }
 
 export function DeleteFile(msgID: number): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(2969367385, msgID);
+    return $Call.ByID(3374595953, msgID);
 }
 
 export function DeleteFolder(folderID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1711982483, folderID);
+    return $Call.ByID(818512651, folderID);
 }
 
 /**
@@ -126,14 +126,14 @@ export function DeleteFolder(folderID: string): $CancellablePromise<$models.Oper
  * retention window; that window only ever gates the automatic sweep.
  */
 export function DeleteFromTrashPermanently(objectID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(954326616, objectID);
+    return $Call.ByID(4116040592, objectID);
 }
 
 /**
  * DiscardResumableDownload removes the job and its private partial bytes.
  */
 export function DiscardResumableDownload(channelID: number, jobID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(754280266, channelID, jobID);
+    return $Call.ByID(1536838658, channelID, jobID);
 }
 
 /**
@@ -142,7 +142,7 @@ export function DiscardResumableDownload(channelID: number, jobID: string): $Can
  * transfer may begin after the user has switched drives.
  */
 export function DownloadFile(channelID: number, msgID: number, TgMsgID: number, requestID: string): $CancellablePromise<$models.DownloadResult> {
-    return $Call.ByID(2749076578, channelID, msgID, TgMsgID, requestID);
+    return $Call.ByID(1709400362, channelID, msgID, TgMsgID, requestID);
 }
 
 /**
@@ -152,7 +152,7 @@ export function DownloadFile(channelID: number, msgID: number, TgMsgID: number, 
  * either transfer type.
  */
 export function DownloadFolder(channelID: number, folderID: string, requestID: string): $CancellablePromise<$models.DownloadResult> {
-    return $Call.ByID(911995584, channelID, folderID, requestID);
+    return $Call.ByID(729391976, channelID, folderID, requestID);
 }
 
 /**
@@ -161,11 +161,11 @@ export function DownloadFolder(channelID: number, folderID: string, requestID: s
  * deal with instead of an arbitrary subset.
  */
 export function EmptyTrash(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(132778333);
+    return $Call.ByID(547651605);
 }
 
 export function EnqueuePhotoBackupAssets(sourceID: string, values: $models.PhotoBackupAsset[] | null): $CancellablePromise<number> {
-    return $Call.ByID(1336452721, sourceID, values);
+    return $Call.ByID(2523749865, sourceID, values);
 }
 
 /**
@@ -175,7 +175,7 @@ export function EnqueuePhotoBackupAssets(sourceID: string, values: $models.Photo
  * waits for the flush knows they have.
  */
 export function FlushEvents(token: string): $CancellablePromise<void> {
-    return $Call.ByID(1416985879, token);
+    return $Call.ByID(3527061727, token);
 }
 
 /**
@@ -185,31 +185,31 @@ export function FlushEvents(token: string): $CancellablePromise<void> {
  * is still ours until the trash purges it.
  */
 export function GetAllFsMsgIDs(): $CancellablePromise<number[] | null> {
-    return $Call.ByID(670393433);
+    return $Call.ByID(1135170817);
 }
 
 export function GetFileList(): $CancellablePromise<$models.TDriveFile[] | null> {
-    return $Call.ByID(563907866);
+    return $Call.ByID(2246210514);
 }
 
 export function GetFileSortPreference(): $CancellablePromise<$models.FileSortPreference | null> {
-    return $Call.ByID(2057188447);
+    return $Call.ByID(4035946167);
 }
 
 export function GetFolderContents(parentID: string): $CancellablePromise<backend$0.FileSystem> {
-    return $Call.ByID(86663918, parentID);
+    return $Call.ByID(3436776438, parentID);
 }
 
 export function GetFolderSize(folderID: string): $CancellablePromise<number> {
-    return $Call.ByID(4043922613, folderID);
+    return $Call.ByID(436163789, folderID);
 }
 
 export function GetFolderStats(parentID: string): $CancellablePromise<projection$0.FolderStats[] | null> {
-    return $Call.ByID(2849945911, parentID);
+    return $Call.ByID(4225216159, parentID);
 }
 
 export function GetGalleryStorage(): $CancellablePromise<$models.GalleryStorage> {
-    return $Call.ByID(4199653987);
+    return $Call.ByID(1726059515);
 }
 
 /**
@@ -218,11 +218,11 @@ export function GetGalleryStorage(): $CancellablePromise<$models.GalleryStorage>
  * carries only the month buckets the grid lays out against.
  */
 export function GetMediaFolderTimeline(folderID: string): $CancellablePromise<projection$0.GalleryTimeline> {
-    return $Call.ByID(79813515, folderID);
+    return $Call.ByID(3683628931, folderID);
 }
 
 export function GetMediaNeighbors(msgID: number, before: number, after: number, generation: string): $CancellablePromise<$models.GalleryPage> {
-    return $Call.ByID(1294378703, msgID, before, after, generation);
+    return $Call.ByID(1062241543, msgID, before, after, generation);
 }
 
 /**
@@ -230,31 +230,31 @@ export function GetMediaNeighbors(msgID: number, before: number, after: number, 
  * A cursor is tied to the account database, active drive, and projection epoch.
  */
 export function GetMediaTimeline(): $CancellablePromise<projection$0.GalleryTimeline> {
-    return $Call.ByID(1693441887);
+    return $Call.ByID(1658433847);
 }
 
 export function GetMediaTimelineAnchors(generation: string): $CancellablePromise<projection$0.GalleryTimeline> {
-    return $Call.ByID(1179161999, generation);
+    return $Call.ByID(1327100679, generation);
 }
 
 export function GetMediaTimelineSummary(): $CancellablePromise<projection$0.GalleryTimeline> {
-    return $Call.ByID(3648692089);
+    return $Call.ByID(481061937);
 }
 
 export function GetMountDriveLetter(): $CancellablePromise<$models.MountDriveLetterView> {
-    return $Call.ByID(2224456067);
+    return $Call.ByID(4164460555);
 }
 
 export function GetMountEncryptionPreference(): $CancellablePromise<$models.MountEncryptionPreferenceView> {
-    return $Call.ByID(3148198745);
+    return $Call.ByID(1353465905);
 }
 
 export function GetPhotoBackupState(): $CancellablePromise<$models.PhotoBackupState> {
-    return $Call.ByID(3024515271);
+    return $Call.ByID(447290623);
 }
 
 export function GetStorageUsed(): $CancellablePromise<number> {
-    return $Call.ByID(1501433628);
+    return $Call.ByID(2592495060);
 }
 
 /**
@@ -264,7 +264,7 @@ export function GetStorageUsed(): $CancellablePromise<number> {
  * events.
  */
 export function ImportPaths(paths: string[] | null, parentID: string, encrypt: boolean, extractArchives: boolean): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(3650510347, paths, parentID, encrypt, extractArchives);
+    return $Call.ByID(3556141987, paths, parentID, encrypt, extractArchives);
 }
 
 /**
@@ -272,7 +272,7 @@ export function ImportPaths(paths: string[] | null, parentID: string, encrypt: b
  * never replaces an active upload.
  */
 export function ImportPathsForDrive(paths: string[] | null, parentID: string, encrypt: boolean, extractArchives: boolean, expectedChannelID: number): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(63775042, paths, parentID, encrypt, extractArchives, expectedChannelID);
+    return $Call.ByID(281809370, paths, parentID, encrypt, extractArchives, expectedChannelID);
 }
 
 /**
@@ -280,11 +280,11 @@ export function ImportPathsForDrive(paths: string[] | null, parentID: string, en
  * local failures for Activity. Mobile imports retain their existing behavior.
  */
 export function ImportPathsWithRetryForDrive(paths: string[] | null, parentID: string, encrypt: boolean, extractArchives: boolean, expectedChannelID: number, fileConflict: string): $CancellablePromise<$models.ImportRetryResult> {
-    return $Call.ByID(2668727394, paths, parentID, encrypt, extractArchives, expectedChannelID, fileConflict);
+    return $Call.ByID(3251286874, paths, parentID, encrypt, extractArchives, expectedChannelID, fileConflict);
 }
 
 export function ListMediaFolderPage(folderID: string, cursor: string, limit: number): $CancellablePromise<$models.GalleryPage> {
-    return $Call.ByID(636232343, folderID, cursor, limit);
+    return $Call.ByID(3475355151, folderID, cursor, limit);
 }
 
 /**
@@ -292,11 +292,11 @@ export function ListMediaFolderPage(folderID: string, cursor: string, limit: num
  * media, newest first, with its count and the newest item as a cover.
  */
 export function ListMediaFolders(): $CancellablePromise<projection$0.GalleryFolder[] | null> {
-    return $Call.ByID(1769198365);
+    return $Call.ByID(25906437);
 }
 
 export function ListMediaPage(cursor: string, limit: number): $CancellablePromise<$models.GalleryPage> {
-    return $Call.ByID(3569251139, cursor, limit);
+    return $Call.ByID(998445115, cursor, limit);
 }
 
 /**
@@ -304,7 +304,7 @@ export function ListMediaPage(cursor: string, limit: number): $CancellablePromis
  * service also scopes its journal to the signed-in account.
  */
 export function ListResumableDownloads(channelID: number): $CancellablePromise<$models.ResumableDownloadsResult> {
-    return $Call.ByID(1931809929, channelID);
+    return $Call.ByID(1665828817, channelID);
 }
 
 /**
@@ -312,7 +312,7 @@ export function ListResumableDownloads(channelID: number): $CancellablePromise<$
  * for the selected drive. The frontend's transfer history is not a receipt.
  */
 export function ListResumableUploads(): $CancellablePromise<file$0.ResumableUpload[] | null> {
-    return $Call.ByID(4229695062);
+    return $Call.ByID(3356351646);
 }
 
 /**
@@ -324,15 +324,15 @@ export function ListResumableUploads(): $CancellablePromise<file$0.ResumableUplo
  * listed, and is still restorable, which is the lenient side to err on.
  */
 export function ListTrash(): $CancellablePromise<$models.TrashEntry[] | null> {
-    return $Call.ByID(3072815278);
+    return $Call.ByID(4017278422);
 }
 
 export function LocateMedia(msgID: number, generation: string): $CancellablePromise<projection$0.GalleryLocation> {
-    return $Call.ByID(2643144062, msgID, generation);
+    return $Call.ByID(3217123670, msgID, generation);
 }
 
 export function LoginPhoneNumber(phoneNumber: string, attemptID: string): $CancellablePromise<void> {
-    return $Call.ByID(508447178, phoneNumber, attemptID);
+    return $Call.ByID(393651458, phoneNumber, attemptID);
 }
 
 /**
@@ -352,7 +352,7 @@ export function LoginPhoneNumber(phoneNumber: string, attemptID: string): $Cance
  * touching backend.DB.
  */
 export function Logout(mode: string): $CancellablePromise<void> {
-    return $Call.ByID(4220834258, mode);
+    return $Call.ByID(507999114, mode);
 }
 
 /**
@@ -361,7 +361,7 @@ export function Logout(mode: string): $CancellablePromise<void> {
  * of the process; logout clears it.
  */
 export function Me(): $CancellablePromise<$models.SelfUser> {
-    return $Call.ByID(2964945090);
+    return $Call.ByID(893809498);
 }
 
 /**
@@ -369,7 +369,7 @@ export function Me(): $CancellablePromise<$models.SelfUser> {
  * policy to files with matching names.
  */
 export function MergeImportPathsForDrive(paths: string[] | null, parentID: string, encrypt: boolean, extractArchives: boolean, expectedChannelID: number, fileConflict: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1783983766, paths, parentID, encrypt, extractArchives, expectedChannelID, fileConflict);
+    return $Call.ByID(1054826958, paths, parentID, encrypt, extractArchives, expectedChannelID, fileConflict);
 }
 
 /**
@@ -377,7 +377,7 @@ export function MergeImportPathsForDrive(paths: string[] | null, parentID: strin
  * pins this immutable drive record until the user disconnects it.
  */
 export function MountDrive(): $CancellablePromise<$models.MountResult> {
-    return $Call.ByID(2716733755);
+    return $Call.ByID(4234911651);
 }
 
 /**
@@ -386,23 +386,23 @@ export function MountDrive(): $CancellablePromise<$models.MountResult> {
  * from the authoritative local projection before the controller is called.
  */
 export function MountDrives(channelIDs: number[] | null): $CancellablePromise<$models.MountResult> {
-    return $Call.ByID(835007576, channelIDs);
+    return $Call.ByID(762090608, channelIDs);
 }
 
 export function MountStatus(): $CancellablePromise<$models.MountView> {
-    return $Call.ByID(295477771);
+    return $Call.ByID(2394260051);
 }
 
 export function MoveFile(msgID: number, newParentID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(3630349151, msgID, newParentID);
+    return $Call.ByID(2442340167, msgID, newParentID);
 }
 
 export function MoveFolder(folderID: string, newParentID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(3355138329, folderID, newParentID);
+    return $Call.ByID(4254849793, folderID, newParentID);
 }
 
 export function MsgToTdriveSystem(msgID: number, name: string, size: number, parentID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(818834345, msgID, name, size, parentID);
+    return $Call.ByID(637393905, msgID, name, size, parentID);
 }
 
 /**
@@ -412,7 +412,7 @@ export function MsgToTdriveSystem(msgID: number, name: string, size: number, par
  * default-deny the gated actions in that case.
  */
 export function MyUserID(): $CancellablePromise<number> {
-    return $Call.ByID(3440114372);
+    return $Call.ByID(2207622236);
 }
 
 /**
@@ -421,22 +421,22 @@ export function MyUserID(): $CancellablePromise<number> {
  * images under an old UI. Individual binary requests carry their own cancel.
  */
 export function OpenGalleryImages(channelID: number): $CancellablePromise<galleryimage$0.OpenResult> {
-    return $Call.ByID(419901100, channelID);
+    return $Call.ByID(2198074420, channelID);
 }
 
 export function OpenMountedDrive(): $CancellablePromise<void> {
-    return $Call.ByID(3666648536);
+    return $Call.ByID(3588686688);
 }
 
 export function PausePhotoBackup(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(252730664);
+    return $Call.ByID(2641789808);
 }
 
 /**
  * PauseResumableDownload retains verified bytes for a later attempt.
  */
 export function PauseResumableDownload(channelID: number, jobID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(2768883090, channelID, jobID);
+    return $Call.ByID(4190592730, channelID, jobID);
 }
 
 /**
@@ -444,7 +444,7 @@ export function PauseResumableDownload(channelID: number, jobID: string): $Cance
  * Telegram message checkpoints.
  */
 export function PauseResumableUpload(jobID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(1407608695, jobID);
+    return $Call.ByID(3585014975, jobID);
 }
 
 /**
@@ -453,7 +453,7 @@ export function PauseResumableUpload(jobID: string): $CancellablePromise<$models
  * way and continue later.
  */
 export function PauseUploads(): $CancellablePromise<void> {
-    return $Call.ByID(806745944);
+    return $Call.ByID(3040927744);
 }
 
 /**
@@ -462,15 +462,15 @@ export function PauseUploads(): $CancellablePromise<void> {
  * mutates nothing.
  */
 export function PlanImport(paths: string[] | null, encrypt: boolean, extractArchives: boolean): $CancellablePromise<file$0.ImportPlan> {
-    return $Call.ByID(1091920750, paths, encrypt, extractArchives);
+    return $Call.ByID(2725181126, paths, encrypt, extractArchives);
 }
 
 export function PreviewFile(msgID: number): $CancellablePromise<$models.PreviewResult> {
-    return $Call.ByID(1265681854, msgID);
+    return $Call.ByID(3265566694, msgID);
 }
 
 export function PreviewThumbnail(msgID: number): $CancellablePromise<$models.PreviewResult> {
-    return $Call.ByID(2557467908, msgID);
+    return $Call.ByID(4255160588, msgID);
 }
 
 /**
@@ -478,7 +478,7 @@ export function PreviewThumbnail(msgID: number): $CancellablePromise<$models.Pre
  * from the channel's replay_log. Hidden Wails method for debug/recovery.
  */
 export function RebuildProjection(channelID: number): $CancellablePromise<void> {
-    return $Call.ByID(3751182286, channelID);
+    return $Call.ByID(570019766, channelID);
 }
 
 /**
@@ -487,27 +487,27 @@ export function RebuildProjection(channelID: number): $CancellablePromise<void> 
  * already transferred into durable upload storage are never removed.
  */
 export function ReleaseUploadSources(paths: string[] | null): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(759765162, paths);
+    return $Call.ByID(2556441874, paths);
 }
 
 export function RemovePhotoBackupSource(id: string): $CancellablePromise<void> {
-    return $Call.ByID(818045651, id);
+    return $Call.ByID(862508475, id);
 }
 
 export function RenameFile(msgID: number, newName: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(439534888, msgID, newName);
+    return $Call.ByID(4207235408, msgID, newName);
 }
 
 export function RenameFolder(folderID: string, newName: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(751076414, folderID, newName);
+    return $Call.ByID(707805478, folderID, newName);
 }
 
 export function ResetPhotoBackupScan(sourceID: string): $CancellablePromise<void> {
-    return $Call.ByID(2079426614, sourceID);
+    return $Call.ByID(512807662, sourceID);
 }
 
 export function ResolvePhotoBackupResource(token: string, path: string, errorMessage: string): $CancellablePromise<void> {
-    return $Call.ByID(1166114682, token, path, errorMessage);
+    return $Call.ByID(4227289298, token, path, errorMessage);
 }
 
 /**
@@ -515,7 +515,7 @@ export function ResolvePhotoBackupResource(token: string, path: string, errorMes
  * frontend uploader-chip cache.
  */
 export function ResolveUsernames(userIDs: number[] | null): $CancellablePromise<{ [_ in string]?: string } | null> {
-    return $Call.ByID(2470544089, userIDs);
+    return $Call.ByID(2492134977, userIDs);
 }
 
 /**
@@ -525,7 +525,7 @@ export function ResolveUsernames(userIDs: number[] | null): $CancellablePromise<
  * redirect to a drive selected after the action began.
  */
 export function RestoreFromTrash(channelID: number, objectID: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(2289341816, channelID, objectID);
+    return $Call.ByID(1172520832, channelID, objectID);
 }
 
 /**
@@ -533,11 +533,11 @@ export function RestoreFromTrash(channelID: number, objectID: string): $Cancella
  * The caller's current drive never retargets the transfer.
  */
 export function ResumeDownload(channelID: number, jobID: string, requestID: string): $CancellablePromise<$models.DownloadResult> {
-    return $Call.ByID(2308165947, channelID, jobID, requestID);
+    return $Call.ByID(440181491, channelID, jobID, requestID);
 }
 
 export function ResumePhotoBackup(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(4024796299);
+    return $Call.ByID(3640077683);
 }
 
 /**
@@ -546,14 +546,14 @@ export function ResumePhotoBackup(): $CancellablePromise<$models.OperationResult
  * service before it can contribute bytes to an existing upload.
  */
 export function ResumeResumableUpload(jobID: string, sourcePath: string): $CancellablePromise<$models.UploadResult> {
-    return $Call.ByID(1946634256, jobID, sourcePath);
+    return $Call.ByID(1407800952, jobID, sourcePath);
 }
 
 /**
  * ResumeUploads lets held-back files start again.
  */
 export function ResumeUploads(): $CancellablePromise<void> {
-    return $Call.ByID(1051441747);
+    return $Call.ByID(682638139);
 }
 
 /**
@@ -561,11 +561,11 @@ export function ResumeUploads(): $CancellablePromise<void> {
  * original drive, using each entry's resolved destination folder.
  */
 export function RetryImportedFilesForDrive(sources: file$0.ImportRetryFile[] | null, encrypt: boolean, expectedChannelID: number): $CancellablePromise<$models.UploadResult> {
-    return $Call.ByID(2896021568, sources, encrypt, expectedChannelID);
+    return $Call.ByID(3092549352, sources, encrypt, expectedChannelID);
 }
 
 export function RetryPhotoBackup(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(902368056);
+    return $Call.ByID(3615000880);
 }
 
 /**
@@ -573,7 +573,7 @@ export function RetryPhotoBackup(): $CancellablePromise<$models.OperationResult>
  * upload. Callers select only failures explicitly reported as safe to retry.
  */
 export function RetryUploadToDriveFS(filePaths: string[] | null, parentIDs: string[] | null, encrypt: boolean, expectedChannelID: number): $CancellablePromise<$models.UploadResult> {
-    return $Call.ByID(3971702533, filePaths, parentIDs, encrypt, expectedChannelID);
+    return $Call.ByID(2570102333, filePaths, parentIDs, encrypt, expectedChannelID);
 }
 
 /**
@@ -583,23 +583,23 @@ export function RetryUploadToDriveFS(filePaths: string[] | null, parentIDs: stri
  * sniffing display text out of a wrapped Go error.
  */
 export function RunPhotoBackup(): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(170834557);
+    return $Call.ByID(723712949);
 }
 
 export function SavePhotoBackupSettings(value: $models.PhotoBackupSettings): $CancellablePromise<$models.PhotoBackupState> {
-    return $Call.ByID(1192491680, value);
+    return $Call.ByID(253765112, value);
 }
 
 export function SaveSetup(apiId: number, apiHash: string): $CancellablePromise<string> {
-    return $Call.ByID(2028034986, apiId, apiHash);
+    return $Call.ByID(1664335522, apiId, apiHash);
 }
 
 export function Search(query: string, limit: number): $CancellablePromise<backend$0.SearchResult[] | null> {
-    return $Call.ByID(2835473520, query, limit);
+    return $Call.ByID(3972385992, query, limit);
 }
 
 export function SelectFiles(): $CancellablePromise<string[] | null> {
-    return $Call.ByID(1881825507);
+    return $Call.ByID(2262254827);
 }
 
 /**
@@ -607,15 +607,15 @@ export function SelectFiles(): $CancellablePromise<string[] | null> {
  * (empty if the user cancels). Folder import walks it on the Go side.
  */
 export function SelectFolder(): $CancellablePromise<string> {
-    return $Call.ByID(3788887392);
+    return $Call.ByID(2245446680);
 }
 
 export function SendHint(hint: string): $CancellablePromise<void> {
-    return $Call.ByID(3322236671, hint);
+    return $Call.ByID(4047312423, hint);
 }
 
 export function SetActiveChannel(channelID: number): $CancellablePromise<void> {
-    return $Call.ByID(1062144257, channelID);
+    return $Call.ByID(2696541241, channelID);
 }
 
 /**
@@ -626,11 +626,11 @@ export function SetActiveChannel(channelID: number): $CancellablePromise<void> {
  * in-app HTML5 drag, which breaks the move and pops the upload dialog.
  */
 export function SetFileDropEnabled(enabled: boolean): $CancellablePromise<void> {
-    return $Call.ByID(316244124, enabled);
+    return $Call.ByID(1583422388, enabled);
 }
 
 export function SetFileSortPreference(preference: $models.FileSortPreference): $CancellablePromise<void> {
-    return $Call.ByID(2611395859, preference);
+    return $Call.ByID(3988875851, preference);
 }
 
 /**
@@ -638,11 +638,11 @@ export function SetFileSortPreference(preference: $models.FileSortPreference): $
  * keeps its current letter until it is ejected.
  */
 export function SetMountDriveLetter(letter: string): $CancellablePromise<$models.MountDriveLetterView> {
-    return $Call.ByID(2237315687, letter);
+    return $Call.ByID(1084521743, letter);
 }
 
 export function SetMountEncryptionPreference(scope: string, encrypt: boolean): $CancellablePromise<$models.MountEncryptionPreferenceView> {
-    return $Call.ByID(1922349277, scope, encrypt);
+    return $Call.ByID(3454397813, scope, encrypt);
 }
 
 /**
@@ -651,11 +651,11 @@ export function SetMountEncryptionPreference(scope: string, encrypt: boolean): $
  * cumulative dataSync budget.
  */
 export function SetPhotoBackupBackgroundLease(active: boolean): $CancellablePromise<void> {
-    return $Call.ByID(385592700, active);
+    return $Call.ByID(2551025972, active);
 }
 
 export function SetPhotoBackupPolicy(policy: $models.PhotoBackupPolicy): $CancellablePromise<void> {
-    return $Call.ByID(1685800152, policy);
+    return $Call.ByID(2174268576, policy);
 }
 
 /**
@@ -664,19 +664,19 @@ export function SetPhotoBackupPolicy(policy: $models.PhotoBackupPolicy): $Cancel
  * arbitrary files to other apps. Desktop reports unsupported.
  */
 export function ShareFile(path: string): $CancellablePromise<$models.OperationResult> {
-    return $Call.ByID(820449561, path);
+    return $Call.ByID(3503753505, path);
 }
 
 export function StartQRLogin(attemptID: string): $CancellablePromise<void> {
-    return $Call.ByID(2452910512, attemptID);
+    return $Call.ByID(3208609784, attemptID);
 }
 
 export function SubmitCode(code: string, attemptID: string): $CancellablePromise<void> {
-    return $Call.ByID(2343070425, code, attemptID);
+    return $Call.ByID(2648844625, code, attemptID);
 }
 
 export function SubmitPassword(password: string, attemptID: string): $CancellablePromise<void> {
-    return $Call.ByID(2629996429, password, attemptID);
+    return $Call.ByID(4007323653, password, attemptID);
 }
 
 /**
@@ -684,11 +684,11 @@ export function SubmitPassword(password: string, attemptID: string): $Cancellabl
  * for the future "Refresh" UI button and for debug.
  */
 export function SyncChannel(channelID: number): $CancellablePromise<void> {
-    return $Call.ByID(2067229710, channelID);
+    return $Call.ByID(2406582374, channelID);
 }
 
 export function UnmountDrive(): $CancellablePromise<$models.MountView> {
-    return $Call.ByID(1851039664);
+    return $Call.ByID(2202962920);
 }
 
 /**
@@ -696,11 +696,11 @@ export function UnmountDrive(): $CancellablePromise<$models.MountView> {
  * encrypted uploads require an already unlocked vault.
  */
 export function UploadToDriveFS(filePaths: string[] | null, parentIDs: string[] | null, encrypt: boolean): $CancellablePromise<$models.UploadResult> {
-    return $Call.ByID(4020749391, filePaths, parentIDs, encrypt);
+    return $Call.ByID(2627401127, filePaths, parentIDs, encrypt);
 }
 
 export function UpsertPhotoBackupSource(value: $models.PhotoBackupSource): $CancellablePromise<$models.PhotoBackupSource> {
-    return $Call.ByID(1576926270, value);
+    return $Call.ByID(3239040038, value);
 }
 
 /**
@@ -708,5 +708,5 @@ export function UpsertPhotoBackupSource(value: $models.PhotoBackupSource): $Canc
  * the Wails bridge or a Telegram login event. Wails supplies the call context.
  */
 export function WaitForBackendReady(): $CancellablePromise<void> {
-    return $Call.ByID(3991527335);
+    return $Call.ByID(3655837999);
 }

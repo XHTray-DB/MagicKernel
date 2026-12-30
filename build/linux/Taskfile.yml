@@ -86,9 +86,9 @@ tasks:
         bash scripts/package-appimage.sh "{{.BIN_DIR}}/{{.APP_NAME}}" "{{.VERSION | default "dev"}}" "{{.BIN_DIR}}"
 
   generate:dotdesktop:
-    summary: Regenerates build/linux/TDrive.desktop from scratch (NOT run automatically - see note)
+    summary: Regenerates build/linux/MagicKernel.desktop from scratch (NOT run automatically - see note)
     desc: |
-      build/linux/TDrive.desktop is a hand-customised file (custom Comment and
+      build/linux/MagicKernel.desktop is a hand-customised file (custom Comment and
       Categories) and is intentionally NOT a build dependency, unlike the wails3
       default. Run this manually only if you want to discard the customisation
       and start from a fresh template, then re-apply the Comment/Categories by
