@@ -43,7 +43,7 @@ else
   [ "$TDRIVE_HOOK_LOADED" = yes ]
   library_path="$APPDIR/usr/lib:$APPDIR/usr/lib/x86_64-linux-gnu"
   if [ "$TDRIVE_FIXTURE_HOST_GLES" = no ]; then
-    library_path="$library_path:$APPDIR/usr/lib/tdrive-gles"
+    library_path="$library_path:$APPDIR/usr/lib/magickernel-gles"
   fi
   [ "$LD_LIBRARY_PATH" = "$library_path" ]
 fi

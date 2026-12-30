@@ -32,6 +32,7 @@ chmod 755 "$stub_bin/uname" "$stub_bin/lipo" "$stub_bin/xcrun"
 
 printf '#!/usr/bin/env bash\nexit 0\n' > "$app_path/Contents/MacOS/MagicKernel"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$runtime_root/bin/mpv"
+chmod 755 "$app_path/Contents/MacOS/MagicKernel" "$runtime_root/bin/mpv"
 printf 'fixture\n' > "$runtime_root/lib/libmpv.2.dylib"
 printf 'fixture source\n' > "$runtime_root/SOURCE.txt"
 printf 'fixture notices\n' > "$runtime_root/THIRD_PARTY_NOTICES.txt"

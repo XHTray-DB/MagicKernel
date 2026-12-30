@@ -36,7 +36,7 @@ fi
 export LD_LIBRARY_PATH="$APPDIR/usr/lib:$APPDIR/usr/lib/x86_64-linux-gnu"
 # Prefer the system GLES shim so it uses the matching host GL dispatch library.
 if ! env -u LD_LIBRARY_PATH /lib64/ld-linux-x86-64.so.2 --list libGLESv2.so.2 >/dev/null 2>&1; then
-  LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$APPDIR/usr/lib/tdrive-gles"
+  LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$APPDIR/usr/lib/magickernel-gles"
 fi
 for hook in "$APPDIR"/apprun-hooks/*.sh; do
   [ ! -r "$hook" ] || . "$hook"
