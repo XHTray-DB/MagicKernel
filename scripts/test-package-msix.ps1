@@ -53,7 +53,8 @@ function Write-Media([bool]$Release) {
 function Find-MakeAppx {
     $command = Get-Command makeappx.exe -ErrorAction SilentlyContinue
     if ($command) { return $command.Source }
-    foreach ($base in @(${env:ProgramFiles(x86)}, $env:ProgramFiles) | Where-Object { $_ }) {
+    # See package-msix.ps1: ${env:ProgramFiles(x86)} can be $null under pwsh 7.
+    foreach ($base in @((Get-Item -LiteralPath "Env:\ProgramFiles(x86)" -ErrorAction SilentlyContinue).Value, $env:ProgramFiles) | Where-Object { $_ }) {
         $bin = Join-Path $base "Windows Kits/10/bin"
         if (Test-Path -LiteralPath $bin) {
             foreach ($version in Get-ChildItem -LiteralPath $bin -Directory | Sort-Object Name -Descending) {

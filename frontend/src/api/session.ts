@@ -15,6 +15,7 @@ import {
 } from "../../bindings/MagicKernel/internal/app/app";
 import {
     CreatePersonalDrive as rawCreatePersonalDrive,
+    CreateChannelPersonalDrive as rawCreateChannelPersonalDrive,
     DiscoverPersonalDrives as rawDiscoverPersonalDrives,
     PreparePersonalDrive as rawPreparePersonalDrive,
     SelectPersonalDrive as rawSelectPersonalDrive,
@@ -108,6 +109,13 @@ export async function selectPersonalDrive(channelId: string): Promise<void> {
 
 export async function createPersonalDrive(): Promise<void> {
     await invokeBackend(rawCreatePersonalDrive);
+}
+
+// Explicit broadcast-channel setup. The primary setup action is
+// createPersonalDrive (Telegram Saved Messages); this is only for users who
+// deliberately want a dedicated channel as their drive.
+export async function createChannelPersonalDrive(): Promise<void> {
+    await invokeBackend(rawCreateChannelPersonalDrive);
 }
 
 export async function getMyUserId(): Promise<number> {

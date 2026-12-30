@@ -36,13 +36,13 @@ describe('PersonalDriveSetup', () => {
         expect(body).toContain('role="alert"');
         expect(body).toContain('Telegram is unavailable.');
         expect(body).toContain('Retry');
-        expect(body).not.toContain('Create New TDrive');
+        expect(body).not.toContain('Use Telegram Saved Messages');
     });
 
     it('renders an explicit empty state without selecting or creating automatically', () => {
         const body = renderSetup();
-        expect(body).toContain('No channels found');
-        expect(body).toContain('Create New TDrive');
+        expect(body).toContain('No channels yet');
+        expect(body).toContain('Use Telegram Saved Messages');
         expect(body).not.toContain('Continue');
     });
 

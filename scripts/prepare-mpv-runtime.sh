@@ -67,7 +67,14 @@ if [ -n "$RUNTIME_URL" ] && [ -n "$RUNTIME_SHA256" ]; then
   exit 0
 fi
 
-echo "::warning::$url_var and $sha_var are not set; bundling the runner's package-manager mpv. The bundle manifest marks this runtime as unpinned."
+# Falling back to the runner's package-manager mpv is the supported default
+# for CI builds (the bundle manifest marks the runtime unpinned), so it is
+# not a warning by default. Maintainers who pin release runtimes can set
+# TDRIVE_MPV_REQUIRE_PINNED=1 to make a missing pin fail loudly instead.
+if [ "${TDRIVE_MPV_REQUIRE_PINNED:-}" = "1" ]; then
+  die "$url_var and $sha_var are not set but TDRIVE_MPV_REQUIRE_PINNED=1; refusing to bundle the runner's unpinned package-manager mpv"
+fi
+echo "prepare-mpv-runtime: $url_var/$sha_var not set; bundling the runner's package-manager mpv (manifest marks it unpinned). Set both vars (and optionally TDRIVE_MPV_REQUIRE_PINNED=1) to pin a release runtime."
 emit "TDRIVE_MPV_RUNTIME_PINNED=0" "TDRIVE_MPV_ARCHIVE_SHA256=$ZERO_SHA256"
 
 write_fixture_notices() {

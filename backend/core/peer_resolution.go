@@ -25,6 +25,14 @@ func (e *Engine) RefreshPeer(ctx context.Context, channelID int64) (tgclient.Inp
 	if err != nil {
 		return tgclient.InputPeer{}, err
 	}
+	// A Saved Messages drive resolves to InputPeerSelf with no access hash;
+	// there is nothing to persist, and it must never be rejected here.
+	if peer.PeerKind() == tgclient.PeerSelf {
+		if peer.ChannelID != channelID {
+			return tgclient.InputPeer{}, fmt.Errorf("invalid resolved peer for channel %d", channelID)
+		}
+		return peer, nil
+	}
 	if peer.ChannelID != channelID || peer.AccessHash == 0 {
 		return tgclient.InputPeer{}, fmt.Errorf("invalid resolved peer for channel %d", channelID)
 	}

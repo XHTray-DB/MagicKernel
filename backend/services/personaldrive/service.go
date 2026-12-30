@@ -29,8 +29,11 @@ const (
 	StatusSelectionRequired = "selection_required"
 
 	defaultChannelTitle = "MagicKernel"
-	defaultChannelAbout = "TDrive personal storage"
+	defaultChannelAbout = "Magic Kernel personal storage"
 	untitledChannel     = "Untitled channel"
+	// savedMessagesTitle is the display name of the default drive: the
+	// account's own Saved Messages chat, keyed by the user's Telegram ID.
+	savedMessagesTitle = "Saved Messages"
 )
 
 var (
@@ -43,6 +46,11 @@ var (
 type Telegram interface {
 	ListOwnedBroadcastChannels(ctx context.Context) ([]tgclient.OwnedBroadcastChannel, error)
 	CreateBroadcastChannel(ctx context.Context, title, about string) (tgclient.OwnedBroadcastChannel, error)
+	// SelfID returns the logged-in user's Telegram user ID. The Saved
+	// Messages drive is keyed by this ID, so setup never needs to create a
+	// broadcast channel (which restricted accounts cannot do: USER
+	// RESTRICTED) just to have somewhere to store files.
+	SelfID(ctx context.Context) (int64, error)
 }
 
 // HistorySync rebuilds a channel's projection from Telegram history.
@@ -176,7 +184,48 @@ func (s *Service) Select(ctx context.Context, channelID int64) error {
 // Create is the only path that creates a remote channel. A successful remote
 // creation is retained in memory until local recovery commits, so a retry
 // after a sync/config failure adopts it instead of creating a duplicate.
+//
+// The default path does not create anything remote: it adopts the account's
+// Saved Messages (peer "me", keyed by SelfID) as the personal drive. Creating
+// a broadcast channel fails with USER RESTRICTED on restricted accounts and
+// is unnecessary — Saved Messages is private, always exists, and needs no
+// setup. The channel-creation path below remains only as the explicit
+// fallback for callers that still invoke CreateChannel.
 func (s *Service) Create(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	configured, err := s.loadConfiguredChannel()
+	if err != nil {
+		return err
+	}
+	if configured != 0 {
+		return s.activateConfigured(ctx, configured)
+	}
+	if s.telegram == nil {
+		return errTelegramUnavailable
+	}
+	selfID, err := s.telegram.SelfID(ctx)
+	if err != nil {
+		return fmt.Errorf("personaldrive: resolve saved messages: %w", err)
+	}
+	if selfID <= 0 {
+		return fmt.Errorf("personaldrive: resolve saved messages returned an invalid id")
+	}
+	return s.recover(ctx, tgclient.OwnedBroadcastChannel{
+		ID:        selfID,
+		Title:     savedMessagesTitle,
+		CreatedAt: 0,
+	})
+}
+
+// CreateChannel is the explicit broadcast-channel path. It is retained for
+// users who already have a channel drive and for the daemon's legacy
+// personal_drive.create command shape; the UI's primary setup action uses
+// Create (Saved Messages) instead. A successful remote creation is retained
+// in memory until local recovery commits, so a retry after a sync/config
+// failure adopts it instead of creating a duplicate.
+func (s *Service) CreateChannel(ctx context.Context) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

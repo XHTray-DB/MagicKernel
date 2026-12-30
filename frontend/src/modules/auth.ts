@@ -17,6 +17,7 @@ import {
     discoverPersonalDrives as fetchPersonalDrives,
     selectPersonalDrive as selectPersonalDriveApi,
     createPersonalDrive as createPersonalDriveApi,
+    createChannelPersonalDrive as createChannelPersonalDriveApi,
     getMyUserId,
     syncChannel,
     onRuntimeEvent,
@@ -273,7 +274,29 @@ export async function createPersonalDrive(): Promise<void> {
         if (!isCurrentPersonalDriveFlow(flowVersion)) return;
         console.error('Personal drive creation failed:', err);
         personalDriveSetup.recoveryError(
-            'Could not finish TDrive setup. Retry continues the previous attempt without creating a duplicate channel.',
+            'Could not finish Magic Kernel setup. Retry continues the previous attempt.',
+            { detail: errorText(err), createRetry: true },
+        );
+        return;
+    }
+    if (!isCurrentPersonalDriveFlow(flowVersion)) return;
+    await showDashboardForFlow(flowVersion);
+}
+
+// Explicit broadcast-channel setup, offered as the secondary choice. The
+// primary action (createPersonalDrive) adopts Telegram Saved Messages and
+// never creates a channel, so restricted accounts (USER RESTRICTED) are
+// never blocked here.
+export async function createChannelPersonalDrive(): Promise<void> {
+    const flowVersion = startPersonalDriveFlow();
+    personalDriveSetup.recovering();
+    try {
+        await createChannelPersonalDriveApi();
+    } catch (err) {
+        if (!isCurrentPersonalDriveFlow(flowVersion)) return;
+        console.error('Personal channel creation failed:', err);
+        personalDriveSetup.recoveryError(
+            'Could not finish Magic Kernel setup. Retry continues the previous attempt without creating a duplicate channel.',
             { detail: errorText(err), createRetry: true },
         );
         return;
@@ -351,6 +374,7 @@ export const authScreenActions = {
     onRetrySession: () => retrySession(initializeSession),
     onDriveSelect: selectPersonalDrive,
     onDriveCreate: createPersonalDrive,
+    onDriveCreateChannel: createChannelPersonalDrive,
     onDriveRetry: preparePersonalDriveAndContinue,
 };
 

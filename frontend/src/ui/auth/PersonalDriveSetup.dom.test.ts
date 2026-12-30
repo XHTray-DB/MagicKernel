@@ -6,6 +6,7 @@ let host: HTMLElement;
 let app: Record<string, unknown>;
 let onSelect: (channelID: string) => void;
 let onCreate: () => void;
+let onCreateChannel: () => void;
 let onRetry: () => void;
 
 const candidates = [{
@@ -27,6 +28,7 @@ beforeEach(() => {
     document.body.appendChild(host);
     onSelect = vi.fn<(channelID: string) => void>();
     onCreate = vi.fn<() => void>();
+    onCreateChannel = vi.fn<() => void>();
     onRetry = vi.fn<() => void>();
     app = mount(PersonalDriveSetup, {
         target: host,
@@ -36,6 +38,7 @@ beforeEach(() => {
             error: '',
             onSelect,
             onCreate,
+            onCreateChannel,
             onRetry,
         },
     });
@@ -75,13 +78,22 @@ describe('PersonalDriveSetup interactions', () => {
     });
 
     it('requires confirmation before creating a new Telegram channel', () => {
-        host.querySelector<HTMLButtonElement>('[data-drive-create-request]')?.click();
+        // The primary action adopts Saved Messages immediately; the
+        // channel path is secondary and must ask for confirmation first.
+        host.querySelector<HTMLButtonElement>('[data-drive-create-channel-request]')?.click();
         flushSync();
+        expect(onCreateChannel).not.toHaveBeenCalled();
         expect(onCreate).not.toHaveBeenCalled();
-        expect(host.textContent).toContain('Create a new empty TDrive?');
+        expect(host.textContent).toContain('Create a new empty channel?');
 
         host.querySelector<HTMLButtonElement>('[data-drive-create-confirm]')?.click();
+        expect(onCreateChannel).toHaveBeenCalledOnce();
+    });
+
+    it('adopts Saved Messages from the primary action without a channel', () => {
+        host.querySelector<HTMLButtonElement>('[data-drive-create-request]')?.click();
         expect(onCreate).toHaveBeenCalledOnce();
+        expect(onCreateChannel).not.toHaveBeenCalled();
     });
 
     it('retries an interrupted create without repeating the new-channel copy', async () => {
@@ -100,7 +112,7 @@ describe('PersonalDriveSetup interactions', () => {
         });
         flushSync();
 
-        expect(host.textContent).toContain('Retry TDrive Setup');
+        expect(host.textContent).toContain('Retry Magic Kernel Setup');
         expect(host.textContent).toContain('without creating a duplicate channel');
         expect(host.textContent).not.toContain('This creates one new Telegram channel.');
 

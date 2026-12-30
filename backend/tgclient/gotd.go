@@ -153,20 +153,27 @@ func normalizeError(err error) error {
 
 func (g *Gotd) SelfID(ctx context.Context) (int64, error) {
 	var id int64
+	var innerErr error
 	err := g.run(ctx, func(ctx context.Context, api *tg.Client) error {
-		me, err := api.UsersGetUsers(ctx, []tg.InputUserClass{&tg.InputUserSelf{}})
-		if err != nil {
-			return err
-		}
-		for _, u := range me {
-			if user, ok := u.(*tg.User); ok && user.Self {
-				id = user.ID
-				return nil
-			}
-		}
-		return fmt.Errorf("tgclient: self user not found")
+		id, innerErr = selfID(ctx, api)
+		return innerErr
 	})
 	return id, err
+}
+
+// selfID resolves the logged-in user's ID on an already-open API client, so
+// callers that hold the connection (peer resolution) do not re-enter run().
+func selfID(ctx context.Context, api *tg.Client) (int64, error) {
+	me, err := api.UsersGetUsers(ctx, []tg.InputUserClass{&tg.InputUserSelf{}})
+	if err != nil {
+		return 0, err
+	}
+	for _, u := range me {
+		if user, ok := u.(*tg.User); ok && user.Self {
+			return user.ID, nil
+		}
+	}
+	return 0, fmt.Errorf("tgclient: self user not found")
 }
 
 func (g *Gotd) SelfProfile(ctx context.Context) (UserProfile, error) {
@@ -732,6 +739,16 @@ func (g *Gotd) DeleteMessages(ctx context.Context, peer InputPeer, msgIDs []int6
 			for _, id := range msgIDs {
 				ids = append(ids, int(id))
 			}
+			// A Saved Messages drive (PeerSelf) has no channel to delete
+			// from; messages.deleteMessages removes them for both sides,
+			// which is what a self-chat delete means anyway.
+			if peer.PeerKind() == PeerSelf {
+				_, err := api.MessagesDeleteMessages(ctx, &tg.MessagesDeleteMessagesRequest{
+					Revoke: true,
+					ID:     ids,
+				})
+				return err
+			}
 			_, err := api.ChannelsDeleteMessages(ctx, &tg.ChannelsDeleteMessagesRequest{
 				Channel: &tg.InputChannel{ChannelID: peer.ChannelID, AccessHash: peer.AccessHash},
 				ID:      ids,
@@ -760,6 +777,22 @@ func (g *Gotd) MissingMessages(ctx context.Context, peer InputPeer, msgIDs []int
 		for start := 0; start < len(msgIDs); start += chunk {
 			end := min(start+chunk, len(msgIDs))
 			batch := msgIDs[start:end]
+			// Saved Messages has no channels.getMessages; probe through
+			// the peer-scoped history read channelMessages already uses
+			// for non-channel peers, so equal IDs in other dialogs can
+			// never resolve here.
+			if peer.PeerKind() == PeerSelf {
+				foundMap, err := channelMessages(ctx, api, peer, batch)
+				if err != nil {
+					return err
+				}
+				for _, id := range batch {
+					if _, ok := foundMap[id]; !ok {
+						missing = append(missing, id)
+					}
+				}
+				continue
+			}
 			ids := make([]tg.InputMessageClass, 0, len(batch))
 			for _, id := range batch {
 				ids = append(ids, &tg.InputMessageID{ID: int(id)})
@@ -861,6 +894,13 @@ func channelDifferenceFromTG(diff *tg.UpdatesChannelDifference) ChannelDifferenc
 // GetChannelPts returns the channel's current pts, used to bootstrap
 // GetChannelDifference after a full history scan.
 func (g *Gotd) GetChannelPts(ctx context.Context, peer InputPeer) (int64, error) {
+	// Saved Messages is a private self-chat: it has no channel pts, and the
+	// sync engine treats 0 as "differences unavailable, scan history". That
+	// keeps incremental sync correct for a self drive without inventing a
+	// channel-difference call Telegram does not offer for users.
+	if peer.PeerKind() == PeerSelf {
+		return 0, nil
+	}
 	var pts int64
 	err := g.run(ctx, func(ctx context.Context, api *tg.Client) error {
 		full, err := api.ChannelsGetFullChannel(ctx, &tg.InputChannel{ChannelID: peer.ChannelID, AccessHash: peer.AccessHash})
@@ -897,7 +937,7 @@ func (g *Gotd) CreateMegagroup(ctx context.Context, title, about string) (InputP
 func (g *Gotd) ExportInviteLink(ctx context.Context, peer InputPeer, requestNeeded bool) (string, error) {
 	var link string
 	err := g.run(ctx, func(ctx context.Context, api *tg.Client) error {
-		l, err := auth.ExportInviteLink(ctx, api, toPeer(peer), requestNeeded)
+		l, err := auth.ExportInviteLink(ctx, api, toChannelPeer(peer), requestNeeded)
 		if err != nil {
 			return err
 		}
@@ -970,7 +1010,7 @@ func (g *Gotd) LookupChannelTitle(ctx context.Context, peer InputPeer) (string, 
 func (g *Gotd) ListJoinRequests(ctx context.Context, peer InputPeer) ([]JoinRequest, error) {
 	var out []JoinRequest
 	err := g.run(ctx, func(ctx context.Context, api *tg.Client) error {
-		rows, err := auth.ListJoinRequests(ctx, api, toPeer(peer))
+		rows, err := auth.ListJoinRequests(ctx, api, toChannelPeer(peer))
 		if err != nil {
 			return err
 		}
@@ -992,13 +1032,20 @@ func (g *Gotd) ListJoinRequests(ctx context.Context, peer InputPeer) ([]JoinRequ
 
 func (g *Gotd) HideJoinRequest(ctx context.Context, peer InputPeer, userID, accessHash int64, approved bool) error {
 	return g.run(ctx, func(ctx context.Context, api *tg.Client) error {
-		return auth.HideJoinRequest(ctx, api, toPeer(peer), userID, accessHash, approved)
+		return auth.HideJoinRequest(ctx, api, toChannelPeer(peer), userID, accessHash, approved)
 	})
 }
 
 func (g *Gotd) ResolveDriveChannel(ctx context.Context, channelID int64) (InputPeer, error) {
 	var peer InputPeer
 	err := g.run(ctx, func(ctx context.Context, api *tg.Client) error {
+		// A Saved Messages drive is keyed by the account's own user ID.
+		// There is no channel dialog to walk and no access hash to store:
+		// the wire peer is always InputPeerSelf.
+		if selfID, err := selfID(ctx, api); err == nil && selfID > 0 && channelID == selfID {
+			peer = InputPeer{ChannelID: channelID, Kind: PeerSelf}
+			return nil
+		}
 		_, resolved, err := auth.ResolveDriveChannel(ctx, api, channelID)
 		if err != nil {
 			return err
@@ -1015,14 +1062,14 @@ func (g *Gotd) LeaveChannel(ctx context.Context, peer InputPeer) error {
 			ChannelID:  peer.ChannelID,
 			AccessHash: peer.AccessHash,
 		})
-	})
-}
+		})
+	}
 
-func toPeer(p InputPeer) *tg.InputPeerChannel {
-	return &tg.InputPeerChannel{ChannelID: p.ChannelID, AccessHash: p.AccessHash}
-}
-
-func toMediaPeer(p InputPeer) tg.InputPeerClass {
+// toPeer converts an InputPeer to the Telegram peer class for message APIs.
+// The personal drive may be a broadcast channel or the account's Saved
+// Messages (PeerSelf); both must produce the right wire type, so message
+// sends never assume a channel.
+func toPeer(p InputPeer) tg.InputPeerClass {
 	switch p.PeerKind() {
 	case PeerUser, PeerBot:
 		return &tg.InputPeerUser{UserID: p.ChannelID, AccessHash: p.AccessHash}
@@ -1031,8 +1078,19 @@ func toMediaPeer(p InputPeer) tg.InputPeerClass {
 	case PeerGroup:
 		return &tg.InputPeerChat{ChatID: p.ChannelID}
 	default:
-		return toPeer(p)
+		return &tg.InputPeerChannel{ChannelID: p.ChannelID, AccessHash: p.AccessHash}
 	}
+}
+
+// toChannelPeer keeps the historical channel-only conversion for APIs that
+// only accept channels (invite links, join requests). Callers guard these
+// with PeerKind checks so a Saved Messages drive never reaches them.
+func toChannelPeer(p InputPeer) *tg.InputPeerChannel {
+	return &tg.InputPeerChannel{ChannelID: p.ChannelID, AccessHash: p.AccessHash}
+}
+
+func toMediaPeer(p InputPeer) tg.InputPeerClass {
+	return toPeer(p)
 }
 
 func extractMsgID(updates tg.UpdatesClass, randomID int64) int64 {

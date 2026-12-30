@@ -10,6 +10,7 @@ Magic Kernel is maintained as a personal/community edition: it removes usage rep
 - **No ads.** The upstream MIT codebase contains no ad networks; nothing to remove there.
 - **No Pro paywall — every feature is free for everyone.** A full audit of the MIT source (frontend, backend, CLI, Android/iOS code, dependencies and feature flags) found **no RevenueCat SDK, no entitlement/purchase code, no Pro badges and no feature gating**: Auto-backup (photo backup), large-file uploads and every other feature work for everyone with no purchase. The "TDrive Pro" paywall, Cleanup center and Rules rows seen in screenshots of the developer's privately distributed store build are **not present in this open-source codebase** (that closed build's source is not published), so there is nothing to unlock here — Magic Kernel simply never had those locks. The only "Premium" references in code are Telegram's own account limits (e.g. a Telegram Premium account allows a larger single upload) — those are enforced by Telegram's servers, not by this app.
 - **Rebranded** to Magic Kernel (app name, bundle ID `com.magickernel.app`, CLI `magickernel`, data folder `MagicKernel`, new MK icon).
+- **Setup no longer requires creating a Telegram channel.** The default personal drive is your Telegram **Saved Messages** chat (keyed by your own user ID): private, always exists, and works even on accounts where creating a channel is restricted (`403 USER RESTRICTED`). Picking an existing broadcast channel, or explicitly creating a new one, remains available as an option in the setup screen.
 
 ## Before you publish / release
 
@@ -109,7 +110,7 @@ This adds an exception for the app; it does not require disabling Gatekeeper. Se
 4. Sign in with Telegram. Enter your two-step verification password if prompted.
    - **Phone** opens first on mobile. Enter your number and the login code from Telegram.
    - **QR code** appears beside the phone form on desktop. On mobile, choose **Use QR code**. In Telegram on another device, go to **Settings → Devices → Link Desktop Device**, scan the code and approve the login.
-5. Choose the Telegram channel containing your existing **My Drive**, or create a new empty drive if this is your first setup.
+5. Use your Telegram **Saved Messages** as your drive (the default — nothing is created on Telegram), choose the Telegram channel containing your existing **My Drive**, or create a new channel if you prefer one.
 6. Upload a file, create a folder, open the gallery, or join a shared drive.
 
 TDrive stores your API credentials locally; it does not ship a shared project-wide Telegram credential. Keep the API hash, login session, and vault password private.

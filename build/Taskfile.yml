@@ -80,6 +80,14 @@ tasks:
   generate:bindings:
     summary: Generates bindings for the frontend
     run: once
+    # Bindings come from the Go AST; cgo is never needed to walk them. With
+    # CGO_ENABLED=1 and an android target, go/packages type-checks cgo files
+    # with the host gcc and floods CI with "could not import C (no metadata
+    # for C)" errors (the NDK headers are not on the host include path).
+    # Default the generator to CGO off; the android compile step still
+    # builds the shared library with cgo against the NDK.
+    env:
+      CGO_ENABLED: '{{.CGO_ENABLED | default "0"}}'
     deps:
       - task: go:mod:tidy
     sources:

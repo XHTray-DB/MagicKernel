@@ -13,3 +13,5 @@ Modifications in this fork:
 - Audited for Pro/RevenueCat gating: none exists in the MIT source (no RevenueCat dependency, no entitlement checks, no Pro locks on Auto-backup/photo backup, Cleanup or Rules). The paid "TDrive Pro" build distributed privately by upstream is not part of this codebase. All features in Magic Kernel are available to everyone for free.
 
 This fork is not affiliated with, sponsored, or endorsed by the upstream TDrive project or its author.
+
+Default personal drive is the account's Telegram Saved Messages (no channel creation required); broadcast-channel drives remain supported as an option. Android releases are signed with the Magic Kernel release key (SHA-256 fingerprint published in the release notes).

@@ -16,6 +16,7 @@
         waitSeconds?: number;
         onSelect: (channelID: string) => void;
         onCreate: () => void;
+        onCreateChannel?: () => void;
         onRetry: () => void | Promise<void>;
     }
 
@@ -29,6 +30,7 @@
         waitSeconds = 0,
         onSelect,
         onCreate,
+        onCreateChannel = () => undefined,
         onRetry,
     }: Props = $props();
 
@@ -156,10 +158,14 @@
 {/snippet}
 
 {#snippet createActions()}
+    <!-- Primary action: adopt Telegram Saved Messages as the drive. No
+         channel is created, so restricted accounts are never blocked.
+         The broadcast-channel path stays available as a secondary choice
+         for users who deliberately want a dedicated channel. -->
     {#if createRetry}
         <div class="drive-secondary drive-secondary-stack">
             <button
-                class="drive-ghost"
+                class="primary-btn drive-primary"
                 class:is-primary={createIsPrimary}
                 data-drive-create-retry
                 type="button"
@@ -167,44 +173,57 @@
                 onclick={onCreate}
             >
                 <RotateCwIcon size={16} strokeWidth={2.2} aria-hidden="true" />
-                Retry TDrive Setup
+                Retry Magic Kernel Setup
             </button>
             <span class="drive-hint">Continues the previous attempt without creating a duplicate channel.</span>
         </div>
-    {:else if confirmingCreate}
-        <div class="drive-confirm" role="group" aria-label="Confirm new TDrive">
+    {:else}
+        <button
+            class="primary-btn drive-primary drive-secondary"
+            class:is-primary={createIsPrimary}
+            data-drive-create-request
+            type="button"
+            disabled={busy}
+            onclick={onCreate}
+        >
+            Use Telegram Saved Messages
+        </button>
+        <span class="drive-hint">Your files go to your private Saved Messages chat. Nothing new is created on Telegram.</span>
+    {/if}
+
+    {#if confirmingCreate}
+        <div class="drive-confirm" role="group" aria-label="Confirm new channel">
             <div>
-                <strong>Create a new empty TDrive?</strong>
-                <span>This creates one new Telegram channel.</span>
+                <strong>Create a new empty channel?</strong>
+                <span>This creates one new Telegram broadcast channel for your files.</span>
             </div>
             <div class="drive-confirm-actions">
                 <button class="drive-ghost" type="button" disabled={busy} onclick={() => { confirmingCreate = false; }}>
                     Cancel
                 </button>
-                <button class="drive-confirm-create" data-drive-create-confirm type="button" disabled={busy} onclick={onCreate}>
-                    Create
+                <button class="drive-confirm-create" data-drive-create-confirm type="button" disabled={busy} onclick={onCreateChannel}>
+                    Create channel
                 </button>
             </div>
         </div>
     {:else}
         <button
             class="drive-ghost drive-secondary"
-            class:is-primary={createIsPrimary}
-            data-drive-create-request
+            data-drive-create-channel-request
             type="button"
             disabled={busy}
             onclick={() => { confirmingCreate = true; }}
         >
             <PlusIcon size={16} strokeWidth={2.2} aria-hidden="true" />
-            Create New TDrive
+            Create a Telegram channel instead
         </button>
     {/if}
 {/snippet}
 
 <section class="auth-box drive-setup" aria-labelledby="drive-setup-title">
     <div class="auth-page-body">
-        <h2 id="drive-setup-title">Choose your TDrive</h2>
-        <p class="auth-intro">This device has no saved drive yet. Pick the Telegram channel that holds your files, or start a new one.</p>
+        <h2 id="drive-setup-title">Choose your Magic Kernel drive</h2>
+        <p class="auth-intro">This device has no saved drive yet. Use your Telegram Saved Messages as your drive, pick an existing channel that holds your files, or create a new channel.</p>
 
         {#if phase === 'loading'}
             <div class="drive-panel" role="status" aria-live="polite">
@@ -272,8 +291,8 @@
                 {/if}
             {:else}
                 <div class="drive-panel">
-                    <strong>No channels found</strong>
-                    <span>You haven't created any Telegram channels, so there is nothing to recover yet.</span>
+                    <strong>No channels yet</strong>
+                    <span>You haven't created any Telegram channels, so there is nothing to recover yet. Saved Messages above works without a channel.</span>
                 </div>
             {/if}
 

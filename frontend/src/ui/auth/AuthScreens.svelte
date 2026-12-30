@@ -46,6 +46,7 @@
         onReviewCredentials?: () => void | Promise<void>;
         onDriveSelect?: (channelID: string) => void;
         onDriveCreate?: () => void;
+        onDriveCreateChannel?: () => void;
         onDriveRetry?: () => void | Promise<void>;
     }
 
@@ -61,6 +62,7 @@
         onReviewCredentials = () => undefined,
         onDriveSelect = () => undefined,
         onDriveCreate = () => undefined,
+        onDriveCreateChannel = () => undefined,
         onDriveRetry = () => undefined,
     }: Props = $props();
 
@@ -573,6 +575,7 @@
         createRetry={$personalDriveSetup.createRetry}
         onSelect={onDriveSelect}
         onCreate={onDriveCreate}
+        onCreateChannel={onDriveCreateChannel}
         onRetry={onDriveRetry}
     />
 {/if}

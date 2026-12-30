@@ -17,7 +17,7 @@ test('small desktop windows keep drive actions visible while the channel list sc
         DiscoverPersonalDrives: resolves(channels),
     });
     const picker = page.locator('.drive-setup');
-    const create = picker.getByRole('button', { name: 'Create New TDrive' });
+    const create = picker.getByRole('button', { name: 'Use Telegram Saved Messages' });
     await expect(create).toBeInViewport({ ratio: 1 });
     await picker.getByText('Channel 12', { exact: true }).click();
     await expect(picker.getByRole('button', { name: 'Continue' })).toBeEnabled();

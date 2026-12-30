@@ -664,7 +664,7 @@ test('saved-drive startup waits for the backend on Android', async ({ page }) =>
     expect(await mock.calls('CheckSystemStatus')).toHaveLength(0);
     expect(await mock.calls('CheckSessionState')).toHaveLength(0);
     expect(await mock.calls('PreparePersonalDrive')).toHaveLength(0);
-    await expect(page.getByRole('heading', { name: 'Choose your TDrive' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Choose your Magic Kernel drive' })).toHaveCount(0);
 
     // The second readiness check covers login-event driven drive preparation.
     await mock.setPlan('WaitForBackendReady', resolves(null));

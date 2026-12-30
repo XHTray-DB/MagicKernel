@@ -60,6 +60,16 @@ export function ConnectChannelSource(peerKind: string, peerID: number, username:
     return $Call.ByID(1409132290, peerKind, peerID, username, expectedAccountID);
 }
 
+/**
+ * CreateChannelPersonalDrive is the explicit broadcast-channel setup path.
+ * The primary setup action uses CreatePersonalDrive, which adopts Telegram
+ * Saved Messages and never creates a channel; this remains for users who
+ * deliberately want a dedicated channel drive.
+ */
+export function CreateChannelPersonalDrive(): $CancellablePromise<void> {
+    return $Call.ByID(3652488495);
+}
+
 export function CreatePersonalDrive(): $CancellablePromise<void> {
     return $Call.ByID(815751462);
 }

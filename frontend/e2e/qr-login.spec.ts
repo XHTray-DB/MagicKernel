@@ -140,9 +140,9 @@ test('QR approval without a saved drive opens discovery without creating a chann
     await expect(image).toBeHidden();
     expect(await mock.calls('PreparePersonalDrive')).toHaveLength(0);
     await mock.emit('login-success', true, id);
-    await expect(page.getByRole('heading', { name: 'Choose your TDrive' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Choose your Magic Kernel drive' })).toBeVisible();
     await expectAuthArtwork(page);
-    await expect(page.getByRole('button', { name: 'Create New TDrive' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Use Telegram Saved Messages' })).toBeVisible();
     expect(await mock.calls('PreparePersonalDrive')).toHaveLength(1);
     expect(await mock.calls('CreatePersonalDrive')).toHaveLength(0);
 });

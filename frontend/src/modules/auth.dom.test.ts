@@ -16,6 +16,7 @@ const authApi = vi.hoisted(() => ({
     discoverPersonalDrives: vi.fn(),
     selectPersonalDrive: vi.fn(),
     createPersonalDrive: vi.fn(),
+    createChannelPersonalDrive: vi.fn(),
     getMyUserId: vi.fn(),
     logout: vi.fn(),
     syncChannel: vi.fn(),

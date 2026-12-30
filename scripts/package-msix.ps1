@@ -29,7 +29,10 @@ function Get-StoreVersion {
 function Get-SdkTool([string]$Name) {
     $found = Get-Command $Name -ErrorAction SilentlyContinue
     if ($found) { return $found.Source }
-    $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles) | Where-Object { $_ }
+    # ${env:ProgramFiles(x86)} expands to $null under pwsh 7 on some runners;
+    # read it via the Env: provider so the (x86) root is never dropped (and
+    # Join-Path never receives a null LiteralPath).
+    $roots = @((Get-Item -LiteralPath "Env:\ProgramFiles(x86)" -ErrorAction SilentlyContinue).Value, $env:ProgramFiles) | Where-Object { $_ }
     $candidates = foreach ($root in $roots) {
         $bin = Join-Path $root "Windows Kits/10/bin"
         if (Test-Path -LiteralPath $bin -PathType Container) {

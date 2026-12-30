@@ -88,6 +88,18 @@ func (s *DriveService) CreatePersonalDrive() error {
 	return service.Create(s.host.appContext())
 }
 
+// CreateChannelPersonalDrive is the explicit broadcast-channel setup path.
+// The primary setup action uses CreatePersonalDrive, which adopts Telegram
+// Saved Messages and never creates a channel; this remains for users who
+// deliberately want a dedicated channel drive.
+func (s *DriveService) CreateChannelPersonalDrive() error {
+	service, err := s.requirePersonalDriveService()
+	if err != nil {
+		return err
+	}
+	return service.CreateChannel(s.host.appContext())
+}
+
 func personalDriveCandidates(candidates []personaldriveservice.Candidate) []PersonalDriveCandidate {
 	result := make([]PersonalDriveCandidate, len(candidates))
 	for i, candidate := range candidates {

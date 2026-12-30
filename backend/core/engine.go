@@ -590,6 +590,18 @@ func (e *Engine) sendControlWithRetry(ctx context.Context, peer tgclient.InputPe
 }
 
 func (e *Engine) controlPeer(ctx context.Context, channelID int64) (tgclient.InputPeer, bool, error) {
+	// A Saved Messages drive is stored under the account's own user ID with
+	// no access hash. Resolve it locally so sends and sync never walk
+	// channel dialogs (or fail on a missing access hash) for the self-chat.
+	if e != nil && channelID != 0 && e.selfUserID.Load() == channelID {
+		return tgclient.InputPeer{ChannelID: channelID, Kind: tgclient.PeerSelf}, true, nil
+	}
+	if e != nil && e.tg != nil && channelID != 0 {
+		if selfID, err := e.tg.SelfID(ctx); err == nil && selfID == channelID {
+			e.selfUserID.Store(selfID)
+			return tgclient.InputPeer{ChannelID: channelID, Kind: tgclient.PeerSelf}, true, nil
+		}
+	}
 	if backend.DB != nil {
 		if channel, err := projection.GetChannel(backend.DB, channelID); err == nil && channel.AccessHash != 0 {
 			return tgclient.InputPeer{ChannelID: channelID, AccessHash: channel.AccessHash}, true, nil

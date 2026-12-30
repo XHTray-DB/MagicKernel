@@ -13,7 +13,7 @@ on:
       android_tag:
         description: Version to stamp into the Android signing check
         type: string
-        default: v1.0.0
+        default: v1.1.0
 
 permissions:
   contents: read
@@ -115,6 +115,7 @@ jobs:
           TDRIVE_MACOS_MPV_RUNTIME_SHA256: ${{ vars.TDRIVE_MACOS_MPV_RUNTIME_SHA256 }}
           TDRIVE_WINDOWS_MPV_RUNTIME_URL: ${{ vars.TDRIVE_WINDOWS_MPV_RUNTIME_URL }}
           TDRIVE_WINDOWS_MPV_RUNTIME_SHA256: ${{ vars.TDRIVE_WINDOWS_MPV_RUNTIME_SHA256 }}
+          TDRIVE_MPV_REQUIRE_PINNED: ${{ vars.TDRIVE_MPV_REQUIRE_PINNED }}
         run: bash scripts/prepare-mpv-runtime.sh
 
       - name: Install Wails

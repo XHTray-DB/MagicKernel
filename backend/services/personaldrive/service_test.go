@@ -24,8 +24,11 @@ type fakeTelegram struct {
 	listErr      error
 	createResult tgclient.OwnedBroadcastChannel
 	createErr    error
+	selfID       int64
+	selfIDErr    error
 	listCalls    int
 	createCalls  int
+	selfCalls    int
 }
 
 func (f *fakeTelegram) ListOwnedBroadcastChannels(context.Context) ([]tgclient.OwnedBroadcastChannel, error) {
@@ -45,6 +48,19 @@ func (f *fakeTelegram) CreateBroadcastChannel(context.Context, string, string) (
 	defer f.mu.Unlock()
 	f.createCalls++
 	return f.createResult, f.createErr
+}
+
+func (f *fakeTelegram) SelfID(context.Context) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.selfCalls++
+	if f.selfIDErr != nil {
+		return 0, f.selfIDErr
+	}
+	if f.selfID != 0 {
+		return f.selfID, nil
+	}
+	return 7777, nil
 }
 
 func (f *fakeTelegram) counts() (list, create int) {
@@ -561,7 +577,7 @@ func TestSelectOnPopulatedProjectionSyncsIncrementallyAndKeepsLocalState(t *test
 	}
 }
 
-func TestCreateRetriesPendingChannelWithoutCreatingAnother(t *testing.T) {
+func TestCreateChannelRetriesPendingChannelWithoutCreatingAnother(t *testing.T) {
 	wantErr := errors.New("first sync failed")
 	telegram := &fakeTelegram{createResult: tgclient.OwnedBroadcastChannel{
 		ID: 5001, AccessHash: 9001, Title: "MagicKernel", CreatedAt: 500,
@@ -578,7 +594,7 @@ func TestCreateRetriesPendingChannelWithoutCreatingAnother(t *testing.T) {
 		SetActive:  func(id int64) { active = id },
 	})
 
-	if err := service.Create(context.Background()); !errors.Is(err, wantErr) {
+	if err := service.CreateChannel(context.Background()); !errors.Is(err, wantErr) {
 		t.Fatalf("first Create error = %v, want %v", err, wantErr)
 	}
 	channels, err := projection.ListChannels(db)
@@ -588,7 +604,7 @@ func TestCreateRetriesPendingChannelWithoutCreatingAnother(t *testing.T) {
 	if len(channels) != 0 {
 		t.Fatalf("failed Create left provisional channels: %#v", channels)
 	}
-	if err := service.Create(context.Background()); err != nil {
+	if err := service.CreateChannel(context.Background()); err != nil {
 		t.Fatalf("second Create: %v", err)
 	}
 	_, creates := telegram.counts()
@@ -600,7 +616,7 @@ func TestCreateRetriesPendingChannelWithoutCreatingAnother(t *testing.T) {
 	}
 }
 
-func TestCreateRetriesPendingChannelAfterConfigSaveFailure(t *testing.T) {
+func TestCreateChannelRetriesPendingChannelAfterConfigSaveFailure(t *testing.T) {
 	wantErr := errors.New("disk full")
 	telegram := &fakeTelegram{createResult: tgclient.OwnedBroadcastChannel{
 		ID: 5001, AccessHash: 9001, Title: "MagicKernel", CreatedAt: 500,
@@ -621,7 +637,7 @@ func TestCreateRetriesPendingChannelAfterConfigSaveFailure(t *testing.T) {
 		},
 		SetActive: func(int64) { active++ },
 	})
-	if err := service.Create(context.Background()); !errors.Is(err, wantErr) {
+	if err := service.CreateChannel(context.Background()); !errors.Is(err, wantErr) {
 		t.Fatalf("first Create error = %v, want %v", err, wantErr)
 	}
 	channels, err := projection.ListChannels(db)
@@ -631,7 +647,7 @@ func TestCreateRetriesPendingChannelAfterConfigSaveFailure(t *testing.T) {
 	if len(channels) != 0 {
 		t.Fatalf("failed config save left provisional channels: %#v", channels)
 	}
-	if err := service.Create(context.Background()); err != nil {
+	if err := service.CreateChannel(context.Background()); err != nil {
 		t.Fatalf("second Create: %v", err)
 	}
 	_, creates := telegram.counts()
@@ -640,13 +656,13 @@ func TestCreateRetriesPendingChannelAfterConfigSaveFailure(t *testing.T) {
 	}
 }
 
-func TestCreateRejectsRemoteFailuresAndInvalidResults(t *testing.T) {
+func TestCreateChannelRejectsRemoteFailuresAndInvalidResults(t *testing.T) {
 	wantErr := errors.New("create failed")
 	service := NewService(Config{
 		Telegram:   &fakeTelegram{createErr: wantErr},
 		LoadConfig: func() (int64, error) { return 0, nil },
 	})
-	if err := service.Create(context.Background()); !errors.Is(err, wantErr) {
+	if err := service.CreateChannel(context.Background()); !errors.Is(err, wantErr) {
 		t.Fatalf("Create error = %v, want %v", err, wantErr)
 	}
 
@@ -654,8 +670,70 @@ func TestCreateRejectsRemoteFailuresAndInvalidResults(t *testing.T) {
 		Telegram:   &fakeTelegram{createResult: tgclient.OwnedBroadcastChannel{}},
 		LoadConfig: func() (int64, error) { return 0, nil },
 	})
-	if err := service.Create(context.Background()); err == nil {
+	if err := service.CreateChannel(context.Background()); err == nil {
 		t.Fatal("Create unexpectedly accepted a zero channel id")
+	}
+}
+
+// The default setup adopts Saved Messages: it must never call
+// CreateBroadcastChannel (which fails with USER RESTRICTED on restricted
+// accounts). The drive is keyed by SelfID with the Saved Messages title.
+func TestCreateUsesSavedMessagesWithoutCreatingChannel(t *testing.T) {
+	const selfID int64 = 424242
+	telegram := &fakeTelegram{selfID: selfID}
+	db := newServiceDB(t)
+	var saved, active int64
+	service := NewService(Config{
+		DB:         db,
+		Telegram:   telegram,
+		Sync:       &fakeAuthoritativeSync{},
+		LoadConfig: func() (int64, error) { return saved, nil },
+		SaveConfig: func(id int64) error { saved = id; return nil },
+		SetActive:  func(id int64) { active = id },
+	})
+
+	if err := service.Create(context.Background()); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	if saved != selfID || active != selfID {
+		t.Fatalf("saved=%d active=%d, want self %d", saved, active, selfID)
+	}
+	list, creates := telegram.counts()
+	if creates != 0 || list != 0 {
+		t.Fatalf("Telegram calls = list:%d create:%d, want zero channel creation", list, creates)
+	}
+	row, err := projection.GetChannel(db, selfID)
+	if err != nil {
+		t.Fatalf("GetChannel: %v", err)
+	}
+	if row.Title != savedMessagesTitle {
+		t.Fatalf("channel title = %q, want %q", row.Title, savedMessagesTitle)
+	}
+	if row.AccessHash != 0 {
+		t.Fatalf("Saved Messages access hash = %d, want 0", row.AccessHash)
+	}
+}
+
+func TestCreateRejectsSelfIDFailuresWithoutCreatingChannel(t *testing.T) {
+	wantErr := errors.New("self lookup failed")
+	telegram := &fakeTelegram{selfIDErr: wantErr}
+	service := NewService(Config{
+		Telegram:   telegram,
+		LoadConfig: func() (int64, error) { return 0, nil },
+	})
+	if err := service.Create(context.Background()); !errors.Is(err, wantErr) {
+		t.Fatalf("Create error = %v, want %v", err, wantErr)
+	}
+	if _, creates := telegram.counts(); creates != 0 {
+		t.Fatalf("create calls = %d, want 0", creates)
+	}
+
+	service = NewService(Config{
+		Telegram:   &fakeTelegram{selfID: -1},
+		LoadConfig: func() (int64, error) { return 0, nil },
+	})
+	if err := service.Create(context.Background()); err == nil {
+		t.Fatal("Create unexpectedly accepted a negative self id")
 	}
 }
 
