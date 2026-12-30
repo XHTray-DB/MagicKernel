@@ -3,10 +3,10 @@ name: CI
 on:
   pull_request:
     branches:
-      - master
+      - main
   push:
     branches:
-      - master
+      - main
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ env:
   RACE_GO_PACKAGES: >-
     .
     ./internal/...
-    ./cmd/tdrive
+    ./cmd/magickernel
     ./backend/core
     ./backend/biometric
     ./backend/crypto
@@ -480,10 +480,10 @@ jobs:
       # its tests execute natively on each OS instead of only
       # cross-compiling. Keep in sync with release.yml.
       - name: Run daemon, mount, and folder-download tests
-        run: go test -count=1 ./cmd/tdrive ./backend/daemon ./backend/mountfs ./backend/mountcontent ./backend/mountdav ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
+        run: go test -count=1 ./cmd/magickernel ./backend/daemon ./backend/mountfs ./backend/mountcontent ./backend/mountdav ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
 
       - name: Vet platform-specific daemon and CLI code
-        run: go vet ./cmd/tdrive ./backend/daemon ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
+        run: go vet ./cmd/magickernel ./backend/daemon ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
 
       - name: Build CLI
         if: runner.os != 'Windows'
@@ -491,7 +491,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .ci-bin
-          go build -trimpath -o .ci-bin/tdrive ./cmd/tdrive
+          go build -trimpath -o .ci-bin/magickernel ./cmd/magickernel
 
       # These commands must work before login and without starting the daemon.
       # Reuse the native build matrix so the contract is checked on all targets.
@@ -500,12 +500,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          .ci-bin/tdrive version --json | jq -s -e '
+          .ci-bin/magickernel version --json | jq -s -e '
             length == 1 and .[0].schema_version == 1 and .[0].ok == true and
             .[0].command == "version" and (.[0].data.version | type == "string") and
             (.[0].data.commit | type == "string") and (.[0].data.protocol | type == "number")
           '
-          .ci-bin/tdrive commands --json | jq -s -e '
+          .ci-bin/magickernel commands --json | jq -s -e '
             length == 1 and .[0].schema_version == 1 and .[0].ok == true and
             .[0].command == "commands" and
             (.[0].data.global_flags | index("--json") != null) and
@@ -523,17 +523,17 @@ jobs:
           CGO_ENABLED: 0
         run: |
           set -euo pipefail
-          package="TDrive-ci-linux-arm64-cli"
+          package="MagicKernel-ci-linux-arm64-cli"
           ./scripts/package-cli-release.sh ci
 
-          tar -tzf "dist/${package}.tar.gz" > "${RUNNER_TEMP}/tdrive-cli-entries.txt"
-          for entry in tdrive install-cli.sh uninstall-cli.sh; do
-            grep -Fxq "${package}/${entry}" "${RUNNER_TEMP}/tdrive-cli-entries.txt"
+          tar -tzf "dist/${package}.tar.gz" > "${RUNNER_TEMP}/magickernel-cli-entries.txt"
+          for entry in magickernel install-cli.sh uninstall-cli.sh; do
+            grep -Fxq "${package}/${entry}" "${RUNNER_TEMP}/magickernel-cli-entries.txt"
           done
 
-          mkdir -p "${RUNNER_TEMP}/tdrive-cli-package"
-          tar -xzf "dist/${package}.tar.gz" -C "${RUNNER_TEMP}/tdrive-cli-package"
-          file "${RUNNER_TEMP}/tdrive-cli-package/${package}/tdrive" | grep -Eq 'ARM aarch64.*statically linked'
+          mkdir -p "${RUNNER_TEMP}/magickernel-cli-package"
+          tar -xzf "dist/${package}.tar.gz" -C "${RUNNER_TEMP}/magickernel-cli-package"
+          file "${RUNNER_TEMP}/magickernel-cli-package/${package}/magickernel" | grep -Eq 'ARM aarch64.*statically linked'
 
       - name: Build and verify Windows CLI package
         if: runner.os == 'Windows'
@@ -541,12 +541,12 @@ jobs:
         run: |
           ./scripts/package-cli-release-windows.ps1 -Version ci
 
-          $archive = "dist/TDrive-ci-windows-amd64-cli.zip"
-          $extractDirectory = Join-Path $env:RUNNER_TEMP "tdrive-cli-package"
+          $archive = "dist/MagicKernel-ci-windows-amd64-cli.zip"
+          $extractDirectory = Join-Path $env:RUNNER_TEMP "magickernel-cli-package"
           Expand-Archive -Path $archive -DestinationPath $extractDirectory -Force
 
-          $packageDirectory = Join-Path $extractDirectory "TDrive-ci-windows-amd64-cli"
-          foreach ($file in @("tdrive.exe", "README.txt")) {
+          $packageDirectory = Join-Path $extractDirectory "MagicKernel-ci-windows-amd64-cli"
+          foreach ($file in @("magickernel.exe", "README.txt")) {
             if (-not (Test-Path -LiteralPath (Join-Path $packageDirectory $file) -PathType Leaf)) {
               throw "Windows CLI package is missing $file"
             }
@@ -556,7 +556,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $executable = Join-Path $env:RUNNER_TEMP "tdrive-cli-package/TDrive-ci-windows-amd64-cli/tdrive.exe"
+          $executable = Join-Path $env:RUNNER_TEMP "magickernel-cli-package/MagicKernel-ci-windows-amd64-cli/magickernel.exe"
           $versionOutput = @(& $executable version --json)
           if ($LASTEXITCODE -ne 0 -or $versionOutput.Count -ne 1) {
             throw "version --json failed or emitted more than one line"
@@ -629,7 +629,7 @@ jobs:
         run: bash scripts/test-codesign-darwin-bundle.sh
 
       # macOS needs the .app bundle (`package`) since the media-bundle contract
-      # check below looks for build/bin/TDrive.app. Linux/Windows only need the
+      # check below looks for build/bin/MagicKernel.app. Linux/Windows only need the
       # bare binary (`build`); CI and release use the same AppImage packaging
       # script below. Windows packaging also verifies NSIS and Store MSIX.
       - name: Build Wails app
@@ -656,13 +656,13 @@ jobs:
           bash scripts/acquire-appimage-tools.sh "$RUNNER_TEMP/appimage-tools"
           export TDRIVE_LINUXDEPLOY="$RUNNER_TEMP/appimage-tools/linuxdeploy-x86_64.AppImage"
           export TDRIVE_APPIMAGETOOL="$RUNNER_TEMP/appimage-tools/appimagetool-x86_64.AppImage"
-          bash scripts/package-appimage.sh build/bin/TDrive ci dist
-          docker build -f .github/appimage-smoke.Dockerfile -t tdrive-appimage-smoke scripts
+          bash scripts/package-appimage.sh build/bin/MagicKernel ci dist
+          docker build -f .github/appimage-smoke.Dockerfile -t magickernel-appimage-smoke scripts
           mkdir -p appimage-smoke-artifacts
           chmod 777 appimage-smoke-artifacts
           docker run --rm --network none --security-opt seccomp=unconfined \
             -v "$PWD/appimage-smoke-artifacts:/output" -e TDRIVE_SMOKE_ARTIFACTS=/output \
-            -v "$PWD/dist:/input:ro" tdrive-appimage-smoke /input/TDrive-ci-x86_64.AppImage
+            -v "$PWD/dist:/input:ro" magickernel-appimage-smoke /input/MagicKernel-ci-x86_64.AppImage
 
       - name: Upload AppImage smoke artifacts
         if: always() && runner.os == 'Linux'
@@ -677,8 +677,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ -d build/bin/TDrive.app ]; then
-            app_path=build/bin/TDrive.app
+          if [ -d build/bin/MagicKernel.app ]; then
+            app_path=build/bin/MagicKernel.app
           else
             app_path="$(find build/bin -maxdepth 1 -type d -name '*.app' -print -quit)"
           fi
@@ -696,7 +696,7 @@ jobs:
           }
           ./scripts/package-mpv-windows.ps1 $app.FullName
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Force -Path $app.FullName, "build/bin/media" -DestinationPath "dist/TDrive-windows-amd64-ci.zip"
+          Compress-Archive -Force -Path $app.FullName, "build/bin/media" -DestinationPath "dist/MagicKernel-windows-amd64-ci.zip"
 
       # The runner image has no NSIS; the Chocolatey package installs under
       # Program Files (x86) without touching PATH. Keep in sync with release.yml.
@@ -721,13 +721,13 @@ jobs:
         run: |
           wails3 task windows:installer INSTALL_SCOPE=user
           if ($LASTEXITCODE -ne 0) { throw "windows installer build failed" }
-          $setup = (Resolve-Path "build/bin/TDrive-amd64-installer.exe").Path
-          $target = Join-Path $env:RUNNER_TEMP "tdrive-installed"
+          $setup = (Resolve-Path "build/bin/MagicKernel-amd64-installer.exe").Path
+          $target = Join-Path $env:RUNNER_TEMP "magickernel-installed"
 
           # NSIS: /S is silent; /D= must be the last argument and unquoted.
           $install = Start-Process -Wait -PassThru -FilePath $setup -ArgumentList "/S", "/D=$target"
           if ($install.ExitCode -ne 0) { throw "silent install exited with $($install.ExitCode)" }
-          foreach ($file in @("TDrive.exe", "uninstall.exe", "media\mpv.exe", "media\media-runtime.sha256")) {
+          foreach ($file in @("MagicKernel.exe", "uninstall.exe", "media\mpv.exe", "media\media-runtime.sha256")) {
             if (-not (Test-Path -LiteralPath (Join-Path $target $file) -PathType Leaf)) {
               throw "installed layout is missing $file"
             }
@@ -736,22 +736,22 @@ jobs:
           # _?= runs the uninstaller in place so it can be waited on.
           $uninstall = Start-Process -Wait -PassThru -FilePath (Join-Path $target "uninstall.exe") -ArgumentList "/S", "_?=$target"
           if ($uninstall.ExitCode -ne 0) { throw "silent uninstall exited with $($uninstall.ExitCode)" }
-          foreach ($file in @("TDrive.exe", "media\mpv.exe")) {
+          foreach ($file in @("MagicKernel.exe", "media\mpv.exe")) {
             if (Test-Path -LiteralPath (Join-Path $target $file)) {
               throw "uninstall left $file behind"
             }
           }
 
-          Copy-Item -LiteralPath $setup -Destination "dist/TDrive-windows-amd64-ci-setup.exe"
+          Copy-Item -LiteralPath $setup -Destination "dist/MagicKernel-windows-amd64-ci-setup.exe"
 
       - name: Upload Windows CI package
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: TDrive-windows-amd64-ci
+          name: MagicKernel-windows-amd64-ci
           path: |
-            dist/TDrive-windows-amd64-ci.zip
-            dist/TDrive-windows-amd64-ci-setup.exe
+            dist/MagicKernel-windows-amd64-ci.zip
+            dist/MagicKernel-windows-amd64-ci-setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -777,14 +777,14 @@ jobs:
       - name: Download Windows build and qualified media
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
-          name: TDrive-windows-amd64-ci
+          name: MagicKernel-windows-amd64-ci
           path: msix-input
 
       - name: Restore staged Windows build
         shell: pwsh
         run: |
-          Expand-Archive -LiteralPath msix-input/TDrive-windows-amd64-ci.zip -DestinationPath build/bin -Force
-          foreach ($file in @("TDrive.exe", "media/mpv.exe", "media/media-runtime.manifest")) {
+          Expand-Archive -LiteralPath msix-input/MagicKernel-windows-amd64-ci.zip -DestinationPath build/bin -Force
+          foreach ($file in @("MagicKernel.exe", "media/mpv.exe", "media/media-runtime.manifest")) {
             if (-not (Test-Path -LiteralPath (Join-Path "build/bin" $file) -PathType Leaf)) {
               throw "Windows build is missing $file"
             }
@@ -814,7 +814,7 @@ jobs:
       - name: Unpack and install signed MSIX
         shell: powershell
         run: |
-          $base = "dist/TDrive-$env:TDRIVE_STORE_VERSION-windows-x64-test"
+          $base = "dist/MagicKernel-$env:TDRIVE_STORE_VERSION-windows-x64-test"
           $package = "$base.msix"
           $certificate = "$base.cer"
           $instructions = "$base-install.txt"
@@ -827,10 +827,10 @@ jobs:
             Where-Object { $_.FullName -match '[\\/]x64[\\/]makeappx\.exe$' } |
             Sort-Object FullName -Descending | Select-Object -First 1
           if ($null -eq $makeappx) { throw "Windows SDK makeappx.exe was not found" }
-          $unpacked = Join-Path $env:RUNNER_TEMP "tdrive-store-unpacked"
+          $unpacked = Join-Path $env:RUNNER_TEMP "magickernel-store-unpacked"
           & $makeappx.FullName unpack /p $package /d $unpacked /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx could not unpack the signed MSIX" }
-          foreach ($file in @("AppxManifest.xml", "TDrive.exe", "media/mpv.exe", "media/media-runtime.sha256")) {
+          foreach ($file in @("AppxManifest.xml", "MagicKernel.exe", "media/mpv.exe", "media/media-runtime.sha256")) {
             if (-not (Test-Path -LiteralPath (Join-Path $unpacked $file) -PathType Leaf)) {
               throw "unpacked MSIX is missing $file"
             }
@@ -845,8 +845,8 @@ jobs:
             $installed = Get-AppxPackage -Name $identityName
             if ($null -eq $installed) { throw "signed MSIX did not register package $identityName" }
             $installedManifest = Get-AppxPackageManifest -Package $installed.PackageFullName
-            if ($installedManifest.Package.Applications.Application.Executable -ne "TDrive.exe") {
-              throw "installed MSIX does not launch TDrive.exe"
+            if ($installedManifest.Package.Applications.Application.Executable -ne "MagicKernel.exe") {
+              throw "installed MSIX does not launch MagicKernel.exe"
             }
 
             if (Get-Process explorer -ErrorAction SilentlyContinue) {
@@ -854,11 +854,11 @@ jobs:
               Start-Process explorer.exe -ArgumentList "shell:AppsFolder\$($installed.PackageFamilyName)!$appId"
               $launched = $false
               for ($attempt = 0; $attempt -lt 30; $attempt++) {
-                if (Get-Process TDrive -ErrorAction SilentlyContinue) { $launched = $true; break }
+                if (Get-Process MagicKernel -ErrorAction SilentlyContinue) { $launched = $true; break }
                 Start-Sleep -Seconds 1
               }
-              if (-not $launched) { throw "installed TDrive did not launch through its package identity" }
-              Get-Process TDrive | Stop-Process -Force
+              if (-not $launched) { throw "installed MagicKernel did not launch through its package identity" }
+              Get-Process MagicKernel | Stop-Process -Force
             }
             else {
               Write-Host "::notice::GUI launch smoke skipped: runner has no interactive Explorer shell. MSIX installation and registration passed."
@@ -875,11 +875,11 @@ jobs:
       - name: Upload Windows Store sideload package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: TDrive-windows-x64-msix-test
+          name: MagicKernel-windows-x64-msix-test
           path: |
-            dist/TDrive-*-windows-x64-test.msix
-            dist/TDrive-*-windows-x64-test.cer
-            dist/TDrive-*-windows-x64-test-install.txt
+            dist/MagicKernel-*-windows-x64-test.msix
+            dist/MagicKernel-*-windows-x64-test.cer
+            dist/MagicKernel-*-windows-x64-test-install.txt
           if-no-files-found: error
           retention-days: 7
 
@@ -975,7 +975,7 @@ jobs:
         run: |
           set -euo pipefail
           built=$(basename frontend/dist/assets/main-*.css)
-          unzip -p build/bin/TDrive.apk lib/arm64-v8a/libwails.so > /tmp/libwails.so
+          unzip -p build/bin/MagicKernel.apk lib/arm64-v8a/libwails.so > /tmp/libwails.so
           # Dumped to a file rather than piped into grep: `grep -q` exits the
           # moment it matches, strings takes a SIGPIPE for it, and pipefail
           # then reports the whole pipeline as failed -- on success.
@@ -990,8 +990,8 @@ jobs:
       - name: Upload the APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: TDrive-android-arm64-ci
-          path: build/bin/TDrive.apk
+          name: MagicKernel-android-arm64-ci
+          path: build/bin/MagicKernel.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -1053,16 +1053,16 @@ jobs:
       - name: Verify the generated Xcode release bundle
         run: |
           wails3 task -f ios:generate:ios:xcode
-          SETTINGS=$(xcodebuild -project build/ios/xcode/main.xcodeproj -target TDrive -configuration Release -sdk iphoneos -showBuildSettings)
+          SETTINGS=$(xcodebuild -project build/ios/xcode/main.xcodeproj -target MagicKernel -configuration Release -sdk iphoneos -showBuildSettings)
           grep -q 'CLANG_ENABLE_OBJC_ARC = YES' <<<"$SETTINGS"
           grep -q 'CODE_SIGN_STYLE = Automatic' <<<"$SETTINGS"
           grep -q 'IPHONEOS_DEPLOYMENT_TARGET = 16.0' <<<"$SETTINGS"
           grep -q 'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon' <<<"$SETTINGS"
 
-          xcodebuild -project build/ios/xcode/main.xcodeproj -target TDrive \
+          xcodebuild -project build/ios/xcode/main.xcodeproj -target MagicKernel \
             -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO clean build
 
-          APP=build/ios/xcode/build/Release-iphoneos/TDrive.app
+          APP=build/ios/xcode/build/Release-iphoneos/MagicKernel.app
           EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           test -x "$APP/$EXECUTABLE"
           test -f "$APP/Assets.car"
@@ -1072,7 +1072,7 @@ jobs:
       - name: Upload the simulator bundle
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: TDrive-ios-simulator-ci
-          path: build/bin/TDrive.app
+          name: MagicKernel-ios-simulator-ci
+          path: build/bin/MagicKernel.app
           if-no-files-found: error
           retention-days: 7

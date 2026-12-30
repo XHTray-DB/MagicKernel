@@ -3,10 +3,10 @@ set -eu
 
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
-if [ -x "$DIR/tdrive" ]; then
-  CLI="$DIR/tdrive"
-elif command -v tdrive >/dev/null 2>&1; then
-  CLI="$(command -v tdrive)"
+if [ -x "$DIR/magickernel" ]; then
+  CLI="$DIR/magickernel"
+elif command -v magickernel >/dev/null 2>&1; then
+  CLI="$(command -v magickernel)"
 else
   CLI=""
 fi
@@ -15,6 +15,6 @@ if [ -n "$CLI" ]; then
   exec "$CLI" uninstall-cli "$@"
 fi
 
-TARGET="${HOME}/.local/bin/tdrive"
+TARGET="${HOME}/.local/bin/magickernel"
 rm -f "$TARGET"
-echo "removed: ~/.local/bin/tdrive"
+echo "removed: ~/.local/bin/magickernel"

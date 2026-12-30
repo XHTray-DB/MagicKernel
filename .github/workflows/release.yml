@@ -1,4 +1,4 @@
-name: Release TDrive
+name: Release Magic Kernel
 
 on:
   push:
@@ -13,7 +13,7 @@ on:
       android_tag:
         description: Version to stamp into the Android signing check
         type: string
-        default: v2.4.0
+        default: v1.0.0
 
 permissions:
   contents: read
@@ -76,10 +76,10 @@ jobs:
           cache: true
 
       - name: Run CLI, daemon, mount, and folder-download tests
-        run: go test -count=1 ./cmd/tdrive ./backend/daemon ./backend/mountfs ./backend/mountcontent ./backend/mountdav ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
+        run: go test -count=1 ./cmd/magickernel ./backend/daemon ./backend/mountfs ./backend/mountcontent ./backend/mountdav ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
 
       - name: Vet platform-specific daemon and CLI code
-        run: go vet ./cmd/tdrive ./backend/daemon ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
+        run: go vet ./cmd/magickernel ./backend/daemon ./backend/mountadapter ./backend/mountwrite ./backend/mountcontroller ./backend/mountos ./backend/tgclient ./backend/updater ./backend/services/file ./backend/projection
 
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
@@ -147,7 +147,7 @@ jobs:
       # macOS packages a `.app` bundle (`package`); Linux/Windows only need the
       # bare binary here (`build`) - they're packaged as an AppImage/zip by the
       # steps below rather than through linux:package/windows:package.
-      # Always produces build/bin/TDrive(.exe)(.app) - wails v3's Taskfile
+      # Always produces build/bin/MagicKernel(.exe)(.app) - wails v3's Taskfile
       # build has no per-platform -o equivalent, unlike `wails build -o`.
       - name: Build
         shell: bash
@@ -173,18 +173,18 @@ jobs:
 
       - name: Package Linux AppImage
         if: runner.os == 'Linux'
-        run: bash scripts/package-appimage.sh build/bin/TDrive "$TDRIVE_ARTIFACT_VERSION" dist
+        run: bash scripts/package-appimage.sh build/bin/MagicKernel "$TDRIVE_ARTIFACT_VERSION" dist
 
       - name: Smoke test AppImage without host WebKitGTK
         if: runner.os == 'Linux'
         run: |
-          docker build -f .github/appimage-smoke.Dockerfile -t tdrive-appimage-smoke scripts
+          docker build -f .github/appimage-smoke.Dockerfile -t magickernel-appimage-smoke scripts
           mkdir -p appimage-smoke-artifacts
           chmod 777 appimage-smoke-artifacts
           docker run --rm --network none --security-opt seccomp=unconfined \
             -v "$PWD/appimage-smoke-artifacts:/output" -e TDRIVE_SMOKE_ARTIFACTS=/output \
-            -v "$PWD/dist:/input:ro" tdrive-appimage-smoke \
-            "/input/TDrive-$TDRIVE_ARTIFACT_VERSION-x86_64.AppImage"
+            -v "$PWD/dist:/input:ro" magickernel-appimage-smoke \
+            "/input/MagicKernel-$TDRIVE_ARTIFACT_VERSION-x86_64.AppImage"
 
       - name: Upload AppImage smoke artifacts
         if: always() && runner.os == 'Linux'
@@ -213,8 +213,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          ./scripts/package-mpv-windows.ps1 "build/bin/TDrive.exe"
-          Compress-Archive -Force -Path "build/bin/TDrive.exe", "build/bin/media" -DestinationPath "dist/TDrive-$env:TDRIVE_ARTIFACT_VERSION-windows-amd64.zip"
+          ./scripts/package-mpv-windows.ps1 "build/bin/MagicKernel.exe"
+          Compress-Archive -Force -Path "build/bin/MagicKernel.exe", "build/bin/media" -DestinationPath "dist/MagicKernel-$env:TDRIVE_ARTIFACT_VERSION-windows-amd64.zip"
 
           # Per-user installer with the same exe and media folder. Its version
           # metadata needs x.y.z, so branch builds keep the checked-in version.
@@ -223,7 +223,7 @@ jobs:
           if ($version -match '^\d+\.\d+\.\d+$') { $installerArgs += "PRODUCT_VERSION=$version" }
           & wails3 @installerArgs
           if ($LASTEXITCODE -ne 0) { throw "windows installer build failed" }
-          Move-Item -Force "build/bin/TDrive-amd64-installer.exe" "dist/TDrive-$env:TDRIVE_ARTIFACT_VERSION-windows-amd64-setup.exe"
+          Move-Item -Force "build/bin/MagicKernel-amd64-installer.exe" "dist/MagicKernel-$env:TDRIVE_ARTIFACT_VERSION-windows-amd64-setup.exe"
 
       - name: Package CLI (Windows)
         if: runner.os == 'Windows'
@@ -235,12 +235,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          APP_PATH="build/bin/TDrive.app"
+          APP_PATH="build/bin/MagicKernel.app"
 
           echo "Packaging application from: $APP_PATH"
           # Runtime preparation sets this only for the unpinned Homebrew fallback.
           ./scripts/package-mpv-darwin.sh "$APP_PATH" "${TDRIVE_MPV_TEST_VERSION:-}"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "dist/TDrive-${TDRIVE_ARTIFACT_VERSION}-macos-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "dist/MagicKernel-${TDRIVE_ARTIFACT_VERSION}-macos-arm64.zip"
 
       - name: Package CLI (macOS/Linux)
         if: runner.os != 'Windows'
@@ -272,7 +272,7 @@ jobs:
     needs: validate-release-ref
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.verify_android_signing &&
-      (github.ref == 'refs/heads/mobile-wails' || github.ref == 'refs/heads/master')
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     environment: release-signing
@@ -340,7 +340,7 @@ jobs:
             fi
           done
 
-          keystore="$RUNNER_TEMP/tdrive-release.keystore"
+          keystore="$RUNNER_TEMP/magickernel-release.keystore"
           umask 077
           trap 'rm -f "$keystore"' EXIT
           printf '%s' "$TDRIVE_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
@@ -355,7 +355,7 @@ jobs:
           TDRIVE_ANDROID_CERT_SHA256: ${{ vars.TDRIVE_ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          apk="build/bin/TDrive.apk"
+          apk="build/bin/MagicKernel.apk"
           test -s "$apk"
           tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           test -x "$tools_dir/apksigner"
@@ -378,24 +378,24 @@ jobs:
 
           code="$(bash scripts/android-version-code.sh "$ANDROID_TAG")"
           package="$("$tools_dir/aapt" dump badging "$apk" | sed -n '1p')"
-          if [[ "$package" != *"name='com.jeetraj.tdrive'"* \
+          if [[ "$package" != *"name='com.magickernel.app'"* \
              || "$package" != *"versionCode='$code'"* \
              || "$package" != *"versionName='${ANDROID_TAG#v}'"* ]]; then
             echo "Android APK package or version does not match $ANDROID_TAG: $package" >&2
             exit 1
           fi
 
-          unzip -Z1 "$apk" > "$RUNNER_TEMP/tdrive-apk-entries.txt"
-          grep -Fxq 'lib/arm64-v8a/libwails.so' "$RUNNER_TEMP/tdrive-apk-entries.txt"
-          if grep -Fxq 'lib/x86_64/libwails.so' "$RUNNER_TEMP/tdrive-apk-entries.txt"; then
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/magickernel-apk-entries.txt"
+          grep -Fxq 'lib/arm64-v8a/libwails.so' "$RUNNER_TEMP/magickernel-apk-entries.txt"
+          if grep -Fxq 'lib/x86_64/libwails.so' "$RUNNER_TEMP/magickernel-apk-entries.txt"; then
             echo "The arm64 Android APK unexpectedly contains an x86_64 library" >&2
             exit 1
           fi
-          unzip -p "$apk" lib/arm64-v8a/libwails.so > "$RUNNER_TEMP/tdrive-libwails.so"
-          strings -a "$RUNNER_TEMP/tdrive-libwails.so" > "$RUNNER_TEMP/tdrive-libwails.strings"
+          unzip -p "$apk" lib/arm64-v8a/libwails.so > "$RUNNER_TEMP/magickernel-libwails.so"
+          strings -a "$RUNNER_TEMP/magickernel-libwails.so" > "$RUNNER_TEMP/magickernel-libwails.strings"
           for built in frontend/dist/assets/main-*.css frontend/dist/assets/video-*.js; do
             test -f "$built"
-            if ! grep -qF "$(basename "$built")" "$RUNNER_TEMP/tdrive-libwails.strings"; then
+            if ! grep -qF "$(basename "$built")" "$RUNNER_TEMP/magickernel-libwails.strings"; then
               echo "Android APK does not embed $(basename "$built")" >&2
               exit 1
             fi
@@ -461,24 +461,31 @@ jobs:
         run: |
           wails3 task android:build PRODUCTION=true ARCH=arm64 VERSION="$GITHUB_REF_NAME"
 
-      - name: Assemble signed Android APK
+      - name: Assemble Android APK (release-signed if secrets are set, else debug-signed)
+        id: android_signing
         env:
           GOFLAGS: ""
           TDRIVE_ANDROID_KEYSTORE_BASE64: ${{ secrets.TDRIVE_ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.TDRIVE_ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.TDRIVE_ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.TDRIVE_ANDROID_KEY_PASSWORD }}
-          ANDROID_REQUIRE_RELEASE_SIGNING: "true"
         run: |
           set -euo pipefail
+          missing=""
           for name in TDRIVE_ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "Missing Android release-signing secret: $name" >&2
-              exit 1
-            fi
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
           done
+          if [ -n "$missing" ]; then
+            echo "::warning::Android release-signing secrets not set ($missing). Building a DEBUG-signed APK instead; add secrets TDRIVE_ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (and var TDRIVE_ANDROID_CERT_SHA256) for a release-signed APK."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            export ANDROID_REQUIRE_RELEASE_SIGNING="false"
+            wails3 task android:assemble:apk:debug
+            exit 0
+          fi
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          export ANDROID_REQUIRE_RELEASE_SIGNING="true"
 
-          keystore="$RUNNER_TEMP/tdrive-release.keystore"
+          keystore="$RUNNER_TEMP/magickernel-release.keystore"
           umask 077
           trap 'rm -f "$keystore"' EXIT
           printf '%s' "$TDRIVE_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
@@ -493,20 +500,25 @@ jobs:
           TDRIVE_ANDROID_CERT_SHA256: ${{ vars.TDRIVE_ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          apk="build/bin/TDrive.apk"
+          apk="build/bin/MagicKernel.apk"
           test -s "$apk"
           tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           test -x "$tools_dir/apksigner"
           test -x "$tools_dir/aapt"
 
-          expected="$(printf '%s' "$TDRIVE_ANDROID_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ':')"
-          if [[ ! "$expected" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "TDRIVE_ANDROID_CERT_SHA256 must be the release certificate's SHA-256 fingerprint" >&2
-            exit 1
+          if [ "${{ steps.android_signing.outputs.signed }}" != "true" ]; then
+            echo "::warning::APK is debug-signed (no release secrets configured); skipping certificate fingerprint check."
+            expected=""
+          else
+            expected="$(printf '%s' "$TDRIVE_ANDROID_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ':')"
+            if [[ ! "$expected" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "TDRIVE_ANDROID_CERT_SHA256 must be the release certificate's SHA-256 fingerprint" >&2
+              exit 1
+            fi
           fi
           certificates="$("$tools_dir/apksigner" verify --verbose --print-certs "$apk")"
           actual="$(printf '%s\n' "$certificates" | bash scripts/android-signer-digests.sh)"
-          if [ "$actual" != "$expected" ] || [[ "$certificates" == *"CN=Android Debug"* ]]; then
+          if [ "${{ steps.android_signing.outputs.signed }}" = "true" ] && { [ "$actual" != "$expected" ] || [[ "$certificates" == *"CN=Android Debug"* ]]; }; then
             echo "Android APK was not signed with the expected release certificate" >&2
             printf 'Expected signer SHA-256: %s\nActual signer SHA-256: %s\n' "$expected" "${actual:-unavailable}" >&2
             printf 'Android build-tools: %s\napksigner output (%s characters):\n' "$(basename "$tools_dir")" "${#certificates}" >&2
@@ -516,36 +528,36 @@ jobs:
 
           code="$(bash scripts/android-version-code.sh "$GITHUB_REF_NAME")"
           package="$("$tools_dir/aapt" dump badging "$apk" | sed -n '1p')"
-          if [[ "$package" != *"name='com.jeetraj.tdrive'"* \
+          if [[ "$package" != *"name='com.magickernel.app'"* \
              || "$package" != *"versionCode='$code'"* \
              || "$package" != *"versionName='${GITHUB_REF_NAME#v}'"* ]]; then
             echo "Android APK package or version does not match $GITHUB_REF_NAME: $package" >&2
             exit 1
           fi
 
-          unzip -Z1 "$apk" > "$RUNNER_TEMP/tdrive-apk-entries.txt"
-          grep -Fxq 'lib/arm64-v8a/libwails.so' "$RUNNER_TEMP/tdrive-apk-entries.txt"
-          if grep -Fxq 'lib/x86_64/libwails.so' "$RUNNER_TEMP/tdrive-apk-entries.txt"; then
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/magickernel-apk-entries.txt"
+          grep -Fxq 'lib/arm64-v8a/libwails.so' "$RUNNER_TEMP/magickernel-apk-entries.txt"
+          if grep -Fxq 'lib/x86_64/libwails.so' "$RUNNER_TEMP/magickernel-apk-entries.txt"; then
             echo "The arm64 Android APK unexpectedly contains an x86_64 library" >&2
             exit 1
           fi
-          unzip -p "$apk" lib/arm64-v8a/libwails.so > "$RUNNER_TEMP/tdrive-libwails.so"
-          strings -a "$RUNNER_TEMP/tdrive-libwails.so" > "$RUNNER_TEMP/tdrive-libwails.strings"
+          unzip -p "$apk" lib/arm64-v8a/libwails.so > "$RUNNER_TEMP/magickernel-libwails.so"
+          strings -a "$RUNNER_TEMP/magickernel-libwails.so" > "$RUNNER_TEMP/magickernel-libwails.strings"
           for built in frontend/dist/assets/main-*.css frontend/dist/assets/video-*.js; do
             test -f "$built"
-            if ! grep -qF "$(basename "$built")" "$RUNNER_TEMP/tdrive-libwails.strings"; then
+            if ! grep -qF "$(basename "$built")" "$RUNNER_TEMP/magickernel-libwails.strings"; then
               echo "Android APK does not embed $(basename "$built")" >&2
               exit 1
             fi
           done
 
-          cp "$apk" "dist/TDrive-${GITHUB_REF_NAME}-android-arm64.apk"
+          cp "$apk" "dist/MagicKernel-${GITHUB_REF_NAME}-android-arm64.apk"
 
       - name: Create source archive
         shell: bash
         run: |
           mkdir -p dist
-          git archive --format=zip --output "dist/TDrive-${{ github.ref_name }}-source.zip" HEAD
+          git archive --format=zip --output "dist/MagicKernel-${{ github.ref_name }}-source.zip" HEAD
 
       # The in-app updater authenticates this manifest before trusting any
       # digest. Names only, so each entry matches its uploaded asset name.

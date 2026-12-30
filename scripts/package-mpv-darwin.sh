@@ -9,7 +9,7 @@ if [ "${1:-}" = "--deployment-incompatible-exit-code" ]; then
   exit 0
 fi
 
-APP_PATH="${1:-build/bin/TDrive.app}"
+APP_PATH="${1:-build/bin/MagicKernel.app}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERSION_FILE="$SCRIPT_DIR/package-mpv-version.txt"
 . "$SCRIPT_DIR/mpv-metadata.sh"

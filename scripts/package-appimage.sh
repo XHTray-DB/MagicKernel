@@ -10,7 +10,7 @@ binary="$1" version="$2" output_dir="$3"
 [ -x "$binary" ] || die "executable not found: $binary"
 [ -x "${TDRIVE_LINUXDEPLOY:-}" ] || die 'TDRIVE_LINUXDEPLOY must point to the pinned linuxdeploy'
 [ -x "${TDRIVE_APPIMAGETOOL:-}" ] || die 'TDRIVE_APPIMAGETOOL is required'
-work="$(mktemp -d /tmp/tdrive-appimage.XXXXXX)"
+work="$(mktemp -d /tmp/magickernel-appimage.XXXXXX)"
 trap 'rm -rf "$work"' EXIT
 appdir="$work/TDrive.AppDir"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
@@ -59,7 +59,7 @@ if find "$appdir/usr/lib" \( -name 'libGLESv2.so*' -o -name 'libGLdispatch.so*' 
   die 'graphics dispatch libraries must remain host-provided'
 fi
 # Keep the shim outside the normal search path for hosts without GLES installed.
-install -D -m 644 "$gtk_libdir/libGLESv2.so.2" "$appdir/usr/lib/tdrive-gles/libGLESv2.so.2"
+install -D -m 644 "$gtk_libdir/libGLESv2.so.2" "$appdir/usr/lib/magickernel-gles/libGLESv2.so.2"
 
 # linuxdeploy injects a bundle RUNPATH into TDrive and wraps AppRun to source
 # the GTK hook. Restore the original executable and choose the runtime before
@@ -86,4 +86,4 @@ else
   bash "$SCRIPT_DIR/package-mpv-linux.sh" "$appdir"
 fi
 mkdir -p "$output_dir"
-ARCH=x86_64 "$TDRIVE_APPIMAGETOOL" "$appdir" "$output_dir/TDrive-$version-x86_64.AppImage"
+ARCH=x86_64 "$TDRIVE_APPIMAGETOOL" "$appdir" "$output_dir/MagicKernel-$version-x86_64.AppImage"
