@@ -125,11 +125,11 @@ if ($env:OS -ne "Windows_NT") { Fail "Windows host required" }
 if (-not (Test-Path -LiteralPath $AppExe -PathType Leaf)) { Fail "app executable missing: $AppExe" }
 $appPath = (Resolve-Path -LiteralPath $AppExe).Path
 $appDir = Split-Path -Parent $appPath
-if ((Split-Path -Leaf $appPath) -cne "TDrive.exe") { Fail "app executable must be named TDrive.exe" }
+if ((Split-Path -Leaf $appPath) -cne "MagicKernel.exe") { Fail "app executable must be named MagicKernel.exe" }
 Assert-NoReparsePoints $appDir
-if (@(Get-ChildItem -LiteralPath $appDir -File -Force | Where-Object { $_.Name -ne "TDrive.exe" }).Count -gt 0) {
+if (@(Get-ChildItem -LiteralPath $appDir -File -Force | Where-Object { $_.Name -ne "MagicKernel.exe" }).Count -gt 0) {
     # Build directories often contain other outputs; only the executable and media are copied.
-    Write-Verbose "Ignoring unrelated build outputs beside TDrive.exe"
+    Write-Verbose "Ignoring unrelated build outputs beside MagicKernel.exe"
 }
 Assert-X64PE $appPath
 $media = Assert-Media (Join-Path $appDir "media")
@@ -137,19 +137,18 @@ $packageVersion = Get-StoreVersion
 $makeappx = Get-SdkTool "makeappx.exe"
 $signtool = if ($TestSign) { Get-SdkTool "signtool.exe" } else { $null }
 $suffix = if ($TestSign) { "-test" } else { "" }
-$stem = "TDrive-$Version-windows-x64$suffix"
+$stem = "MagicKernel-$Version-windows-x64$suffix"
 $outputPath = Join-Path $OutputDir "$stem.msix"
 $certPath = Join-Path $OutputDir "$stem.cer"
 $instructionsPath = Join-Path $OutputDir "$stem-install.txt"
 if (Test-Path -LiteralPath $outputPath) { Fail "output already exists: $outputPath" }
 if ($TestSign -and ((Test-Path -LiteralPath $certPath) -or (Test-Path -LiteralPath $instructionsPath))) { Fail "test signing output already exists" }
-$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("tdrive-msix-" + [guid]::NewGuid().ToString("N"))
 $certificate = $null
 $complete = $false
 try {
     $stage = Join-Path $tempRoot "stage"
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
-    Copy-Item -LiteralPath $appPath -Destination (Join-Path $stage "TDrive.exe")
+    Copy-Item -LiteralPath $appPath -Destination (Join-Path $stage "MagicKernel.exe")
     Copy-Item -LiteralPath (Join-Path $appDir "media") -Destination (Join-Path $stage "media") -Recurse
     Copy-Item -LiteralPath (Join-Path $storeRoot "Assets") -Destination (Join-Path $stage "Assets") -Recurse
     [xml]$manifest = Get-Content -LiteralPath (Join-Path $storeRoot "AppxManifest.xml") -Raw

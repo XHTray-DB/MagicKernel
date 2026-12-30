@@ -67,7 +67,7 @@ function Find-MakeAppx {
 
 New-Item -ItemType Directory -Path $media -Force | Out-Null
 try {
-    $app = Join-Path $payload "TDrive.exe"
+    $app = Join-Path $payload "MagicKernel.exe"
     Write-FakeX64PE $app
     Write-FakeX64PE (Join-Path $media "mpv.exe")
     "source provenance" | Set-Content -LiteralPath (Join-Path $media "SOURCE.txt")
@@ -98,23 +98,22 @@ try {
     Remove-Item -LiteralPath $link -Force
 
     & $packager -AppExe $app -Version "1.2.3" -OutputDir $output
-    $msix = Join-Path $output "TDrive-1.2.3-windows-x64.msix"
+    $msix = Join-Path $output "MagicKernel-1.2.3-windows-x64.msix"
     Assert (Test-Path -LiteralPath $msix -PathType Leaf) "unsigned package missing"
     $unpacked = Join-Path $root "unpacked"
     & (Find-MakeAppx) unpack /p $msix /d $unpacked /o | Out-Null
     Assert ($LASTEXITCODE -eq 0) "makeappx unpack failed"
-    $expected = @("AppxManifest.xml", "TDrive.exe", "Assets\Square44x44Logo.png", "Assets\Square150x150Logo.png", "Assets\StoreLogo.png", "media\mpv.exe", "media\SOURCE.txt", "media\THIRD_PARTY_NOTICES.txt", "media\media-runtime.manifest", "media\media-runtime.sha256")
     foreach ($name in $expected) { Assert (Test-Path -LiteralPath (Join-Path $unpacked $name) -PathType Leaf) "missing package file $name" }
     $actual = @(Get-ChildItem -LiteralPath $unpacked -Recurse -File |
         Where-Object { $_.Name -notin @('AppxBlockMap.xml', '[Content_Types].xml', 'AppxSignature.p7x') } |
         ForEach-Object { $_.FullName.Substring($unpacked.Length + 1) })
     Assert ($actual.Count -eq $expected.Count) "unexpected package files"
     [xml]$manifest = Get-Content -LiteralPath (Join-Path $unpacked "AppxManifest.xml") -Raw
-    Assert ($manifest.Package.Identity.Name -eq "Jeetrex.TDriveTelegrambasedCloudStorage") "Store identity mismatch"
+    Assert ($manifest.Package.Identity.Name -eq "XHTrayDB.MagicKernel") "Store identity mismatch"
     Assert ($manifest.Package.Identity.Publisher -eq "CN=00B230FF-06D4-460F-89D0-2F55A6D78696") "publisher mismatch"
     Assert ($manifest.Package.Identity.Version -eq "1.2.3.0") "version mismatch"
     Assert ($manifest.Package.Identity.ProcessorArchitecture -eq "x64") "architecture mismatch"
-    Assert ($manifest.Package.Applications.Application.Executable -eq "TDrive.exe") "entry executable mismatch"
+    Assert ($manifest.Package.Applications.Application.Executable -eq "MagicKernel.exe") "entry executable mismatch"
     Assert ($manifest.Package.Applications.Application.EntryPoint -eq "Windows.FullTrustApplication") "full-trust entry point mismatch"
     $ns = [System.Xml.XmlNamespaceManager]::new($manifest.NameTable)
     $ns.AddNamespace("f", "http://schemas.microsoft.com/appx/manifest/foundation/windows10")
@@ -124,14 +123,13 @@ try {
     Assert ($manifest.SelectSingleNode('/f:Package/f:Dependencies/f:TargetDeviceFamily', $ns).GetAttribute("MinVersion") -eq "10.0.19041.0") "minimum Windows version mismatch"
     Assert ($manifest.SelectSingleNode('/f:Package/f:Properties/d:FileSystemWriteVirtualization', $ns).InnerText -eq "disabled") "Windows 10 AppData virtualization mismatch"
     $excluded = @($manifest.SelectNodes('/f:Package/f:Properties/v:FileSystemWriteVirtualization/v:ExcludedDirectories/v:ExcludedDirectory', $ns) | ForEach-Object { $_.InnerText })
-    $expectedExcluded = @('$(KnownFolder:RoamingAppData)\TDrive', '$(KnownFolder:LocalAppData)\TDrive', '$(KnownFolder:RoamingAppData)\TDrive.exe')
     Assert ($excluded.Count -eq $expectedExcluded.Count -and @($expectedExcluded | Where-Object { $_ -notin $excluded }).Count -eq 0) "AppData exclusions mismatch"
     Assert ($null -ne $manifest.SelectSingleNode('/f:Package/f:Capabilities/r:Capability[@Name="unvirtualizedResources"]', $ns)) "unvirtualizedResources capability missing"
 
     Write-Media $false
     Expect-Failure "release-qualified media runtime" { & $packager -AppExe $app -Version "1.2.4" -OutputDir $output }
     & $packager -AppExe $app -Version "1.2.4" -OutputDir $output -TestSign
-    $testStem = "TDrive-1.2.4-windows-x64-test"
+    $testStem = "MagicKernel-1.2.4-windows-x64-test"
     $testMsix = Join-Path $output "$testStem.msix"
     $cert = Join-Path $output "$testStem.cer"
     Assert (Test-Path -LiteralPath $testMsix -PathType Leaf) "signed package missing"

@@ -55,7 +55,7 @@ case "$ARCHIVE_SHA256" in
 esac
 [ "${#ARCHIVE_SHA256}" -eq 64 ] || die "TDRIVE_MPV_ARCHIVE_SHA256 must contain exactly 64 hexadecimal characters"
 
-APP_BIN="$APP_DIR/usr/bin/TDrive"
+APP_BIN="$APP_DIR/usr/bin/MagicKernel"
 [ -x "$APP_BIN" ] || die "AppDir executable not found: $APP_BIN"
 
 MEDIA_DIR="$APP_DIR/usr/bin/media"

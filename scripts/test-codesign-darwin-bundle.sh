@@ -87,12 +87,12 @@ printf 'fixture provisioning profile\n' > "$profile"
 
 prepare_case() {
   case_dir="$TMP_ROOT/$1"
-  app_path="$case_dir/TDrive.app"
+  app_path="$case_dir/MagicKernel.app"
   codesign_log="$case_dir/codesign.args"
   task_output="$case_dir/task.out"
   mkdir -p "$app_path/Contents" "$case_dir"
   # The iOS bundle task copies this executable to its temporary output bundle.
-  printf 'fixture executable\n' > "$case_dir/tdrive"
+  printf 'fixture executable\n' > "$case_dir/magickernel"
 }
 
 run_task() (

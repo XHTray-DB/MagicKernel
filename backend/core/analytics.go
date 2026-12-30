@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 
 	"MagicKernel/backend/analytics"
 	"MagicKernel/backend/auth"
@@ -48,11 +47,7 @@ func displayAnalyticsNotice(dir string, out io.Writer) error {
 
 // Magic Kernel: telemetry is disabled in this fork. No usage data is collected or sent.
 func analyticsEndpoint() string {
-return ""
-	if runtime.GOOS == "ios" {
-		return ""
-	}
-	return analytics.Endpoint
+	return ""
 }
 
 // DisplayCLIAnalyticsNotice prints the disclosure on stderr before normal CLI

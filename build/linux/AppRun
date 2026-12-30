@@ -2,7 +2,7 @@
 set -e
 APPDIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd -P)"
 export APPDIR
-binary="$APPDIR/usr/bin/TDrive"
+binary="$APPDIR/usr/bin/MagicKernel"
 
 # In-app updates inherit the previous launcher's GTK hook environment. Its
 # mount may disappear as soon as the old process exits.

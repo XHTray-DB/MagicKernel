@@ -12,12 +12,12 @@ binary="$1" version="$2" output_dir="$3"
 [ -x "${TDRIVE_APPIMAGETOOL:-}" ] || die 'TDRIVE_APPIMAGETOOL is required'
 work="$(mktemp -d /tmp/magickernel-appimage.XXXXXX)"
 trap 'rm -rf "$work"' EXIT
-appdir="$work/TDrive.AppDir"
+appdir="$work/MagicKernel.AppDir"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
-  "$appdir/usr/share/icons/hicolor/256x256/apps" "$appdir/usr/share/doc/TDrive"
-cp "$binary" "$appdir/usr/bin/TDrive"
-convert "$REPO_DIR/build/appicon.png" -resize 256x256 "$appdir/TDrive.png"
-cp "$appdir/TDrive.png" "$appdir/usr/share/icons/hicolor/256x256/apps/TDrive.png"
+  "$appdir/usr/share/icons/hicolor/256x256/apps" "$appdir/usr/share/doc/MagicKernel"
+cp "$binary" "$appdir/usr/bin/MagicKernel"
+convert "$REPO_DIR/build/appicon.png" -resize 256x256 "$appdir/MagicKernel.png"
+cp "$appdir/MagicKernel.png" "$appdir/usr/share/icons/hicolor/256x256/apps/MagicKernel.png"
 cp "$REPO_DIR/build/linux/MagicKernel.desktop" "$appdir/MagicKernel.desktop"
 cp "$appdir/MagicKernel.desktop" "$appdir/usr/share/applications/MagicKernel.desktop"
 cp "$REPO_DIR/build/linux/AppRun" "$appdir/AppRun"
@@ -61,10 +61,10 @@ fi
 # Keep the shim outside the normal search path for hosts without GLES installed.
 install -D -m 644 "$gtk_libdir/libGLESv2.so.2" "$appdir/usr/lib/magickernel-gles/libGLESv2.so.2"
 
-# linuxdeploy injects a bundle RUNPATH into TDrive and wraps AppRun to source
+# linuxdeploy injects a bundle RUNPATH into MagicKernel and wraps AppRun to source
 # the GTK hook. Restore the original executable and choose the runtime before
 # applying those hooks. AppRun supplies the library path for the bundled mode.
-install -m 755 "$binary" "$appdir/usr/bin/TDrive"
+install -m 755 "$binary" "$appdir/usr/bin/MagicKernel"
 rm -f "$appdir/AppRun" "$appdir/AppRun.wrapped"
 install -m 755 "$REPO_DIR/build/linux/AppRun" "$appdir/AppRun"
 

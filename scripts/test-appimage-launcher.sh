@@ -20,7 +20,7 @@ cat > "$work/bin/ldd" <<'SH'
 set -eu
 [ "${LD_LIBRARY_PATH+x}" = '' ]
 [ "$1" = '-r' ]
-[ "$2" = "$APPDIR/usr/bin/TDrive" ]
+[ "$2" = "$APPDIR/usr/bin/MagicKernel" ]
 printf '\tlibwebkit2gtk-4.1.so.0 => /usr/lib64/libwebkit2gtk-4.1.so.0 (0x1)\n'
 case "$TDRIVE_FIXTURE_HOST_ABI" in
   ready|legacy) ;;
@@ -31,7 +31,7 @@ SH
 cat > "$appdir/apprun-hooks/fixture.sh" <<'SH'
 export TDRIVE_HOOK_LOADED=yes
 SH
-cat > "$appdir/usr/bin/TDrive" <<'SH'
+cat > "$appdir/usr/bin/MagicKernel" <<'SH'
 #!/usr/bin/env bash
 set -eu
 if [[ "$TDRIVE_FIXTURE_HOST_ABI" = ready || "$TDRIVE_FIXTURE_HOST_ABI" = legacy ]]; then
@@ -52,16 +52,16 @@ if [ "$TDRIVE_FIXTURE_HOST_ABI" = legacy ]; then
   [ "$GTK_PATH" = '/custom/gtk' ]
   [ "$XDG_DATA_DIRS" = '/custom/share:/usr/share' ]
 fi
-[ "$APPIMAGE" = '/fixture/TDrive.AppImage' ]
+[ "$APPIMAGE" = '/fixture/MagicKernel.AppImage' ]
 [ "$1" = 'argument with spaces' ]
 [ "$2" = '--fixture' ]
 [ "${WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS:-}" = '' ]
 SH
-chmod +x "$appdir/usr/bin/TDrive" "$work/bin/ldd" "$work/bin/env"
+chmod +x "$appdir/usr/bin/MagicKernel" "$work/bin/ldd" "$work/bin/env"
 run_launcher() {
   local host_abi="$1" host_gles="$2"
   shift 2
-  if ! env APPIMAGE=/fixture/TDrive.AppImage LD_LIBRARY_PATH=/bad/host/path PATH="$work/bin:$PATH" \
+  if ! env APPIMAGE=/fixture/MagicKernel.AppImage LD_LIBRARY_PATH=/bad/host/path PATH="$work/bin:$PATH" \
     TDRIVE_FIXTURE_HOST_ABI="$host_abi" TDRIVE_FIXTURE_HOST_GLES="$host_gles" TDRIVE_FIXTURE_CWD="$PWD" \
     "$@" bash "$appdir/AppRun" 'argument with spaces' --fixture; then
     echo "AppImage launcher failed with host dependencies: $host_abi (host GLES: $host_gles)" >&2

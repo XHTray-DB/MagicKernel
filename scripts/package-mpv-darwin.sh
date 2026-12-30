@@ -24,9 +24,9 @@ if [ ! -d "$APP_PATH" ]; then
   exit 1
 fi
 
-BIN_PATH="$APP_PATH/Contents/MacOS/TDrive"
+BIN_PATH="$APP_PATH/Contents/MacOS/MagicKernel"
 FRAMEWORKS_ROOT="$APP_PATH/Contents/Frameworks"
-FRAMEWORKS_DIR="$FRAMEWORKS_ROOT/TDriveMedia"
+FRAMEWORKS_DIR="$FRAMEWORKS_ROOT/MagicKernelMedia"
 MEDIA_DIR="$APP_PATH/Contents/Resources/media"
 MPV_SIDECAR="$MEDIA_DIR/mpv"
 RUNTIME_MANIFEST="$MEDIA_DIR/media-runtime.manifest"
@@ -321,7 +321,7 @@ write_runtime_metadata() {
 
   (
     cd "$APP_PATH/Contents"
-    find Frameworks/TDriveMedia -maxdepth 1 -type f -name '*.dylib' -print
+    find Frameworks/MagicKernelMedia -maxdepth 1 -type f -name '*.dylib' -print
     find Resources/media -maxdepth 1 -type f ! -name 'media-runtime.sha256' -print
   ) | LC_ALL=C sort | while IFS= read -r relative; do
     [ -n "$relative" ] || continue
@@ -442,11 +442,11 @@ verify_packaged_refs_for() {
       continue
     fi
     case "$kind:$dep" in
-      app:@executable_path/../Frameworks/TDriveMedia/*)
+      app:@executable_path/../Frameworks/MagicKernelMedia/*)
         relative="${dep#@executable_path/}"
         target="$(dirname "$BIN_PATH")/$relative"
         ;;
-      sidecar:@executable_path/../../Frameworks/TDriveMedia/*)
+      sidecar:@executable_path/../../Frameworks/MagicKernelMedia/*)
         relative="${dep#@executable_path/}"
         target="$(dirname "$MPV_SIDECAR")/$relative"
         ;;
@@ -515,8 +515,8 @@ while IFS= read -r base; do
   rewrite_dylib_refs "$base"
 done < "$COPIED"
 
-rewrite_executable_refs "$BIN_PATH" "@executable_path/../Frameworks/TDriveMedia"
-rewrite_executable_refs "$MPV_SIDECAR" "@executable_path/../../Frameworks/TDriveMedia"
+rewrite_executable_refs "$BIN_PATH" "@executable_path/../Frameworks/MagicKernelMedia"
+rewrite_executable_refs "$MPV_SIDECAR" "@executable_path/../../Frameworks/MagicKernelMedia"
 verify_packaged_refs
 
 if command -v codesign >/dev/null 2>&1; then
