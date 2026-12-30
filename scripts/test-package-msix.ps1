@@ -103,6 +103,7 @@ try {
     $unpacked = Join-Path $root "unpacked"
     & (Find-MakeAppx) unpack /p $msix /d $unpacked /o | Out-Null
     Assert ($LASTEXITCODE -eq 0) "makeappx unpack failed"
+    $expected = @("AppxManifest.xml", "MagicKernel.exe", "Assets\Square44x44Logo.png", "Assets\Square150x150Logo.png", "Assets\StoreLogo.png", "media\mpv.exe", "media\SOURCE.txt", "media\THIRD_PARTY_NOTICES.txt", "media\media-runtime.manifest", "media\media-runtime.sha256")
     foreach ($name in $expected) { Assert (Test-Path -LiteralPath (Join-Path $unpacked $name) -PathType Leaf) "missing package file $name" }
     $actual = @(Get-ChildItem -LiteralPath $unpacked -Recurse -File |
         Where-Object { $_.Name -notin @('AppxBlockMap.xml', '[Content_Types].xml', 'AppxSignature.p7x') } |
@@ -123,6 +124,7 @@ try {
     Assert ($manifest.SelectSingleNode('/f:Package/f:Dependencies/f:TargetDeviceFamily', $ns).GetAttribute("MinVersion") -eq "10.0.19041.0") "minimum Windows version mismatch"
     Assert ($manifest.SelectSingleNode('/f:Package/f:Properties/d:FileSystemWriteVirtualization', $ns).InnerText -eq "disabled") "Windows 10 AppData virtualization mismatch"
     $excluded = @($manifest.SelectNodes('/f:Package/f:Properties/v:FileSystemWriteVirtualization/v:ExcludedDirectories/v:ExcludedDirectory', $ns) | ForEach-Object { $_.InnerText })
+    $expectedExcluded = @('$(KnownFolder:RoamingAppData)\MagicKernel', '$(KnownFolder:LocalAppData)\MagicKernel', '$(KnownFolder:RoamingAppData)\MagicKernel.exe')
     Assert ($excluded.Count -eq $expectedExcluded.Count -and @($expectedExcluded | Where-Object { $_ -notin $excluded }).Count -eq 0) "AppData exclusions mismatch"
     Assert ($null -ne $manifest.SelectSingleNode('/f:Package/f:Capabilities/r:Capability[@Name="unvirtualizedResources"]', $ns)) "unvirtualizedResources capability missing"
 
