@@ -60,7 +60,7 @@ func Run(assets fs.FS, version string) error {
 	}
 
 	window := wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:     "MagicKernel",
+		Title:     "Magic Kernel",
 		Width:     1024,
 		Height:    768,
 		MinWidth:  800,
