@@ -21,7 +21,7 @@ import (
 )
 
 // DefaultRepo is the GitHub repository whose releases carry desktop builds.
-const DefaultRepo = "REPLACE_WITH_OWNER/MagicKernel" // TODO(user): set to your GitHub repo so in-app updates check YOUR releases
+const DefaultRepo = "XHTray-DB/MagicKernel"
 
 // Phase is where the updater is in the check → download → install lifecycle.
 // Errors do not get a phase of their own: a failed step reports its message

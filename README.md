@@ -13,7 +13,7 @@ Magic Kernel is maintained as a personal/community edition: it removes usage rep
 
 ## Before you publish / release
 
-1. Replace `REPLACE_WITH_OWNER/MagicKernel` in `backend/updater/service.go` and `scripts/release-downloads.sh` with your GitHub `owner/repo`, so updates check your releases.
+1. The in-app updater already points at `XHTray-DB/MagicKernel` (`backend/updater/service.go`).
 2. Never commit your Telegram `api_id` / `api_hash` — they are entered at first-run setup and stored locally on the user's device only.
 
 ## License & attribution

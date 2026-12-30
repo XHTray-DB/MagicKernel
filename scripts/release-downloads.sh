@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo="${GITHUB_REPOSITORY:-REPLACE_WITH_OWNER/MagicKernel}"
+repo="${GITHUB_REPOSITORY:-XHTray-DB/MagicKernel}"
 tag="${1:-}"
 
 if ! command -v gh >/dev/null 2>&1; then
