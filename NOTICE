@@ -9,6 +9,7 @@ License: MIT (see LICENSE file in this repository, preserved unchanged).
 Modifications in this fork:
 - Rebranded application name, bundle identifier, CLI name, data directory and icon to Magic Kernel.
 - Disabled upstream usage analytics/telemetry (endpoint forced empty; release embedding removed).
-- Update checker pointed at this fork's repository (placeholder XHTray-DB/MagicKernel).
+- Update checker pointed at this fork's repository (XHTray-DB/MagicKernel).
+- Audited for Pro/RevenueCat gating: none exists in the MIT source (no RevenueCat dependency, no entitlement checks, no Pro locks on Auto-backup/photo backup, Cleanup or Rules). The paid "TDrive Pro" build distributed privately by upstream is not part of this codebase. All features in Magic Kernel are available to everyone for free.
 
 This fork is not affiliated with, sponsored, or endorsed by the upstream TDrive project or its author.

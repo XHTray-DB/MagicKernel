@@ -8,7 +8,7 @@ Magic Kernel is maintained as a personal/community edition: it removes usage rep
 
 - **No telemetry.** The upstream daily usage reporting (Cloudflare collector) is disabled in code (`analyticsEndpoint()` always returns empty) and the release workflow no longer embeds a collector endpoint. No usage data is collected or sent.
 - **No ads.** The upstream MIT codebase contains no ad networks; nothing to remove there.
-- **No Pro paywall in the app.** The MIT codebase has no client-side feature gating. The only "Premium" references are Telegram's own account limits (e.g. a Telegram Premium account can upload larger single files) — those are set by Telegram, not by this app.
+- **No Pro paywall — every feature is free for everyone.** A full audit of the MIT source (frontend, backend, CLI, Android/iOS code, dependencies and feature flags) found **no RevenueCat SDK, no entitlement/purchase code, no Pro badges and no feature gating**: Auto-backup (photo backup), large-file uploads and every other feature work for everyone with no purchase. The "TDrive Pro" paywall, Cleanup center and Rules rows seen in screenshots of the developer's privately distributed store build are **not present in this open-source codebase** (that closed build's source is not published), so there is nothing to unlock here — Magic Kernel simply never had those locks. The only "Premium" references in code are Telegram's own account limits (e.g. a Telegram Premium account allows a larger single upload) — those are enforced by Telegram's servers, not by this app.
 - **Rebranded** to Magic Kernel (app name, bundle ID `com.magickernel.app`, CLI `magickernel`, data folder `MagicKernel`, new MK icon).
 
 ## Before you publish / release
