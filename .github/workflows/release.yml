@@ -482,13 +482,13 @@ jobs:
           done
           if [ -n "$missing" ]; then
             echo "::warning::Android release-signing secrets not set ($missing). Building a DEBUG-signed APK instead; add secrets TDRIVE_ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (and var TDRIVE_ANDROID_CERT_SHA256) for a release-signed APK."
-          echo "signed=false" >> "$GITHUB_OUTPUT"
-          export ANDROID_REQUIRE_RELEASE_SIGNING="false"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            export ANDROID_REQUIRE_RELEASE_SIGNING="false"
             wails3 task android:assemble:apk
-          exit 0
-        fi
-        echo "signed=true" >> "$GITHUB_OUTPUT"
-        export ANDROID_REQUIRE_RELEASE_SIGNING="true"
+            exit 0
+          fi
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          export ANDROID_REQUIRE_RELEASE_SIGNING="true"
 
           keystore="$RUNNER_TEMP/magickernel-release.keystore"
           umask 077
