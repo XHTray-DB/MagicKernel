@@ -322,10 +322,13 @@ jobs:
         run: echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
       - name: Build Android library
+        env:
+          CGO_ENABLED: "0"
         run: wails3 task android:build PRODUCTION=true ARCH=arm64 VERSION="$ANDROID_TAG"
 
       - name: Assemble signed Android APK
         env:
+          CGO_ENABLED: "0"
           TDRIVE_ANDROID_KEYSTORE_BASE64: ${{ secrets.TDRIVE_ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.TDRIVE_ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.TDRIVE_ANDROID_KEY_ALIAS }}
@@ -458,6 +461,7 @@ jobs:
       - name: Build Android library
         env:
           GOFLAGS: ""
+          CGO_ENABLED: "0"
         run: |
           wails3 task android:build PRODUCTION=true ARCH=arm64 VERSION="$GITHUB_REF_NAME"
 
@@ -465,6 +469,7 @@ jobs:
         id: android_signing
         env:
           GOFLAGS: ""
+          CGO_ENABLED: "0"
           TDRIVE_ANDROID_KEYSTORE_BASE64: ${{ secrets.TDRIVE_ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.TDRIVE_ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.TDRIVE_ANDROID_KEY_ALIAS }}

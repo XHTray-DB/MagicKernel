@@ -949,10 +949,20 @@ jobs:
       # ARCH is explicit: the Taskfile defaults it to the host, and the runner
       # is x86_64, so leaving it out quietly builds the emulator's library and
       # never produces the arm64-v8a one a real phone loads.
+      # CGO stays off for these steps: the wails3 template's internal
+      # generate:bindings task type-checks cgo files with the host gcc,
+      # which floods the run with "could not import C (no metadata for C)"
+      # failure annotations (the NDK headers are not on the host include
+      # path). The actual c-shared compile (compile:go:shared) exports
+      # CGO_ENABLED=1 with the NDK clang itself, so it is unaffected.
       - name: Build the Go shared library
+        env:
+          CGO_ENABLED: "0"
         run: wails3 task android:build ARCH=arm64
 
       - name: Assemble the APK
+        env:
+          CGO_ENABLED: "0"
         run: wails3 task android:assemble:apk
 
       - name: Run Android biometric unit tests
