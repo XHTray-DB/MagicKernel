@@ -12,9 +12,11 @@ const channels = Array.from({ length: 12 }, (_, index) => ({
 
 test('small desktop windows keep drive actions visible while the channel list scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 600 });
-    await bootTDrive(page, {
+    const mock = await bootTDrive(page, {
         PreparePersonalDrive: resolves({ status: 'selection_required', active_channel_id: '' }),
         DiscoverPersonalDrives: resolves(channels),
+        CreatePersonalDrive: resolves(null),
+        CreateChannelPersonalDrive: resolves(null),
     });
     const picker = page.locator('.drive-setup');
     const create = picker.getByRole('button', { name: 'Use Telegram Saved Messages' });
@@ -22,8 +24,14 @@ test('small desktop windows keep drive actions visible while the channel list sc
     await picker.getByText('Channel 12', { exact: true }).click();
     await expect(picker.getByRole('button', { name: 'Continue' })).toBeEnabled();
     await expect(picker.getByRole('heading')).toBeInViewport({ ratio: 1 });
-    await create.click();
+    // The channel path is now secondary: it opens a confirmation group
+    // instead of creating anything, and the confirm button must stay
+    // visible while the channel list is scrolled.
+    await picker.getByRole('button', { name: 'Create a Telegram channel instead' }).click();
     await expect(picker.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 });
+    await picker.getByRole('button', { name: 'Create channel' }).click();
+    await expect.poll(() => mock.calls('CreateChannelPersonalDrive')).toHaveLength(1);
+    expect(await mock.calls('CreatePersonalDrive')).toHaveLength(0);
 });
 
 test('phone channel picker scrolls to and selects a channel below the fold', async ({ page }) => {

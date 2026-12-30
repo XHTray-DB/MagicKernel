@@ -148,6 +148,7 @@ if (Test-Path -LiteralPath $outputPath) { Fail "output already exists: $outputPa
 if ($TestSign -and ((Test-Path -LiteralPath $certPath) -or (Test-Path -LiteralPath $instructionsPath))) { Fail "test signing output already exists" }
 $certificate = $null
 $complete = $false
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("magickernel-msix-" + [guid]::NewGuid().ToString("N"))
 try {
     $stage = Join-Path $tempRoot "stage"
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
