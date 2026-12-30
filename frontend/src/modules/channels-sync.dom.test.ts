@@ -113,4 +113,25 @@ describe('refreshActiveDrive', () => {
         expect(get(driveSyncStatus)).toBe('synced');
         expect(refreshFiles).toHaveBeenCalledTimes(1);
     });
+
+    it('never leaves the header spinner stuck on syncing when the completion is lost', async () => {
+        vi.useFakeTimers();
+        try {
+            const sync = deferred<void>();
+            api.syncChannel.mockReturnValueOnce(sync.promise);
+            const request = refreshActiveDrive();
+            expect(get(driveSyncStatus)).toBe('syncing');
+            // Drive changes before the sync settles: the completion is
+            // deliberately not published (stale result), so without a
+            // self-clear the ring would spin forever.
+            state.activeChannel = { id: 2, title: 'Drive B', kind: 'shared' };
+            sync.resolve();
+            await request;
+            expect(get(driveSyncStatus)).toBe('syncing');
+            await vi.advanceTimersByTimeAsync(31_000);
+            expect(get(driveSyncStatus)).toBe('idle');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

@@ -627,6 +627,45 @@ describe('the picker window', () => {
         expect(app.SelectFiles).toHaveBeenCalledTimes(2);
     });
 
+    it('clears the picker guard when the surface tears down mid-selection, so the next upload is allowed', async () => {
+        // The phone recreates the picker activity (rotation, backgrounding,
+        // dashboard remount) while the host copy is still running. The old
+        // generation gate then skipped the reset and left selectionBusy
+        // stuck: every later upload refused with "Finish the current file
+        // selection first" while Transfers stayed empty.
+        let releasePicker = (_paths: string[]) => {};
+        app.SelectFiles.mockReturnValue(new Promise<string[]>((resolve) => {
+            releasePicker = resolve;
+        }));
+        const first = uploadWithParentID('');
+        await Promise.resolve();
+        deactivateTransfers();
+        releasePicker(['/tmp/late.pdf']);
+        await first;
+        deactivateTransfers = activateTransferSurfaces();
+        app.SelectFiles.mockResolvedValue(['/tmp/next.pdf']);
+        app.PlanImport.mockResolvedValue({ files: 1, folders: 0, archives: 0, limitExceeded: false });
+        app.RetryUploadToDriveFS.mockResolvedValue({ result: { ok: true }, files: [] });
+        await uploadWithParentID('');
+        expect(app.SelectFiles).toHaveBeenCalledTimes(2);
+        expect(mocks.notify).not.toHaveBeenCalledWith(
+            expect.objectContaining({ title: 'A transfer is already in progress' }),
+        );
+    });
+
+    it('clears the picker guard when the selection comes back empty (cancelled picker)', async () => {
+        app.SelectFiles.mockResolvedValue([]);
+        await uploadWithParentID('');
+        app.SelectFiles.mockResolvedValue(['/tmp/next.pdf']);
+        app.PlanImport.mockResolvedValue({ files: 1, folders: 0, archives: 0, limitExceeded: false });
+        app.RetryUploadToDriveFS.mockResolvedValue({ result: { ok: true }, files: [] });
+        await uploadWithParentID('');
+        expect(app.SelectFiles).toHaveBeenCalledTimes(2);
+        expect(mocks.notify).not.toHaveBeenCalledWith(
+            expect.objectContaining({ title: 'A transfer is already in progress' }),
+        );
+    });
+
     it('does not start a resumed upload while another upload owns the transfer flow', async () => {
         let releasePicker = (_paths: string[]) => {};
         app.SelectFiles.mockReturnValue(new Promise<string[]>((resolve) => { releasePicker = resolve; }));

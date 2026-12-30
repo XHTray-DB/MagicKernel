@@ -559,15 +559,18 @@ async function withUploadSelection(run: () => Promise<void>): Promise<void> {
         notify({ level: 'info', title: desktopText('A transfer is already in progress'), body: desktopText('Finish the current file selection first.') });
         return;
     }
-    const generation = transferSurfaceGeneration;
     const queue = sessionUploadQueue;
     selectionBusy = true;
     try { await run(); }
     finally {
-        if (generation === transferSurfaceGeneration) {
-            selectionBusy = false;
-            await queue.wake();
-        }
+        // The guard must clear on every exit path, including a surface
+        // teardown that landed while the picker was open. Gating the reset
+        // on the generation left selectionBusy stuck true after the picker
+        // activity was destroyed and recreated (or the dashboard remounted):
+        // every later upload then refused with "Finish the current file
+        // selection first" while the Transfers list stayed empty.
+        selectionBusy = false;
+        await queue.wake();
     }
 }
 function enqueueUpload(activity: NewUploadActivity, destination: UploadDestination, run: () => Promise<void>, release?: (reason: 'removed' | 'completed' | 'disposed') => void): void {
@@ -598,14 +601,14 @@ export async function withTransferFlow(run: () => Promise<void>): Promise<void> 
 export async function tryWithTransferFlow(run: () => Promise<void>): Promise<boolean> {
     const waitingForThisDrive = sessionUploadQueue.waitingFor(state.activeChannel?.id);
     if (flowBusy || selectionBusy || waitingForThisDrive) return false;
-    const generation = transferSurfaceGeneration;
     flowBusy = true;
     try { await run(); return true; }
     finally {
-        if (generation === transferSurfaceGeneration) {
-            flowBusy = false;
-            void sessionUploadQueue.wake();
-        }
+        // Same rule as withUploadSelection: the guard clears on every exit
+        // path. A teardown during the run must not strand flowBusy true,
+        // or every later transfer is refused as "already in progress".
+        flowBusy = false;
+        void sessionUploadQueue.wake();
     }
 }
 /**

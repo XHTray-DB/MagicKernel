@@ -13,7 +13,7 @@ on:
       android_tag:
         description: Version to stamp into the Android signing check
         type: string
-        default: v1.1.0
+        default: v1.1.1
 
 permissions:
   contents: read

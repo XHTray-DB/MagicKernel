@@ -4,7 +4,7 @@
 // SetActiveChannel / SyncChannel methods. Keeps state.channels and
 // state.activeChannel in sync; tells the sidebar to re-render on every
 // change.
-
+import { get } from 'svelte/store';
 import { state, invalidateFolderIndex, resetFolderCaches, resetSelection, type DrivePathEntry } from '../state';
 import { resetRenditions } from './renditions/runtime';
 import {
@@ -45,6 +45,14 @@ function setDriveSync(next: DriveSyncState): void {
     driveSyncStatus.set(next);
     // The success check shows briefly, then the ring settles back to idle (2.8).
     if (next === 'synced') syncedResetTimer = setTimeout(() => driveSyncStatus.set('idle'), 900);
+    // A syncing mark must never outlive its sync. If the matching
+    // completed/failed event is lost (webview recreated during the picker,
+    // a dropped bridge event, a superseded manual refresh), the header
+    // spinner otherwise spins forever next to the drive name.
+    if (next === 'syncing') syncedResetTimer = setTimeout(() => {
+        syncedResetTimer = null;
+        if (get(driveSyncStatus) === 'syncing') driveSyncStatus.set('idle');
+    }, 30_000);
 }
 
 interface ChannelRenderers {
@@ -133,6 +141,13 @@ export function activateLiveSyncEvents(): () => void {
         stopCompleted();
         stopFailed();
         pendingLiveSyncChannels.clear();
+        // A teardown mid-sync (dashboard remount, picker recreate) must not
+        // leave the header spinner running on a stale 'syncing' mark.
+        if (syncedResetTimer) {
+            clearTimeout(syncedResetTimer);
+            syncedResetTimer = null;
+        }
+        if (get(driveSyncStatus) === 'syncing') driveSyncStatus.set('idle');
     };
     disconnectLiveSyncEvents = disconnect;
     return disconnect;
