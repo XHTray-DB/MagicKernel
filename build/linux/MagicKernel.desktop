@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Magic Kernel
+Comment=Use a private Telegram channel as cloud storage
+Exec=MagicKernel
+Icon=MagicKernel
+Categories=Utility;Network;
+Terminal=false
